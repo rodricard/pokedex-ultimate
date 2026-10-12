@@ -1,0 +1,7 @@
+{
+  "name": "Android-Project",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular-standalone"
+}
