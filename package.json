@@ -1,8 +1,7 @@
 {
-  "name": "Android-Project",
-  "version": "0.0.1",
-  "author": "Ionic Framework",
-  "homepage": "https://ionicframework.com/",
+  "name": "pokedex-ultimate",
+  "version": "1.0.0",
+  "author": "Rodrigo Cardozo",
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
@@ -20,11 +19,13 @@
     "@angular/platform-browser": "22.1.7",
     "@angular/router": "22.1.7",
     "@capacitor/app": "8.1.2",
+    "@capacitor/camera": "^8.2.6",
     "@capacitor/core": "8.5.3",
     "@capacitor/haptics": "8.0.2",
     "@capacitor/keyboard": "8.0.6",
     "@capacitor/status-bar": "8.0.4",
     "@ionic/angular": "^9.0.0",
+    "@ionic/pwa-elements": "^3.4.0",
     "ionicons": "^8.1.0",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"
@@ -34,14 +35,16 @@
     "@angular/cli": "22.1.8",
     "@angular/compiler-cli": "22.1.7",
     "@angular/language-service": "22.1.7",
+    "@angular/platform-browser-dynamic": "^22.1.7",
     "@capacitor/cli": "8.5.3",
     "@ionic/angular-toolkit": "^13.0.0",
     "angular-eslint": "22.5.0",
     "eslint": "^10.10.0",
+    "fake-indexeddb": "^6.2.6",
     "jsdom": "^30.1.1",
     "typescript": "~6.0.0",
     "typescript-eslint": "^8.61.0",
     "vitest": "~4.0.18"
   },
-  "description": "An Ionic project"
+  "description": "Pokédex con Ionic Angular, PokéAPI y equipo persistente. Proyecto académico de Programación, Universidad del Norte."
 }

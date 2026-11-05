@@ -1,8 +1,8 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'io.ionic.starter',
-  appName: 'Android-Project',
+  appId: 'py.edu.uninorte.pokedexultimate',
+  appName: 'Pokédex Ultimate',
   webDir: 'www'
 };
 

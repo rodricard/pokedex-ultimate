@@ -1,0 +1,166 @@
+import { Injectable } from '@angular/core';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { Observable, TimeoutError, catchError, from, map, mergeMap, of, shareReplay, switchMap, throwError, timeout, toArray } from 'rxjs';
+import { environment } from '../../environments/environment';
+import { ApiResourceList, NamedApiResource, Pokemon, PokemonPage, PokemonSummary, toSummary } from '../models/pokemon.model';
+import { PokemonType } from '../models/pokemon-type.model';
+
+export class PokemonApiError extends Error {
+  constructor(message: string, public readonly status = 0) {
+    super(message);
+    this.name = 'PokemonApiError';
+  }
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null;
+}
+
+function isResource(value: unknown): value is NamedApiResource {
+  return isRecord(value) && typeof value['name'] === 'string' && value['name'].length > 0
+    && typeof value['url'] === 'string';
+}
+
+function isList(value: unknown): value is ApiResourceList {
+  return isRecord(value) && Number.isInteger(value['count']) && Number(value['count']) >= 0
+    && Array.isArray(value['results']) && value['results'].every(isResource);
+}
+
+function isPokemon(value: unknown): value is Pokemon {
+  if (!isRecord(value) || !Number.isInteger(value['id']) || Number(value['id']) < 1
+    || typeof value['name'] !== 'string' || !value['name']
+    || typeof value['height'] !== 'number' || !Number.isFinite(value['height']) || value['height'] < 0
+    || typeof value['weight'] !== 'number' || !Number.isFinite(value['weight']) || value['weight'] < 0
+    || !isRecord(value['sprites'])) return false;
+  const sprites = value['sprites'];
+  if (sprites['front_default'] !== null && typeof sprites['front_default'] !== 'string') return false;
+  // Algunas especies no tienen artwork. Un bloque presente debe ser legible.
+  const other = sprites['other'];
+  if (other !== undefined) {
+    if (!isRecord(other)) return false;
+    const artwork = other['official-artwork'];
+    if (artwork !== undefined && (!isRecord(artwork)
+      || (artwork['front_default'] !== null && typeof artwork['front_default'] !== 'string'))) return false;
+  }
+  return Array.isArray(value['types']) && value['types'].length > 0
+    && value['types'].every((entry: unknown) => isRecord(entry) && isResource(entry['type']) && Number.isInteger(entry['slot']))
+    && Array.isArray(value['abilities'])
+    && value['abilities'].every((entry: unknown) => isRecord(entry) && isResource(entry['ability'])
+      && typeof entry['is_hidden'] === 'boolean' && Number.isInteger(entry['slot']))
+    && Array.isArray(value['stats']) && value['stats'].length === 6
+    && value['stats'].every((entry: unknown) => isRecord(entry) && isResource(entry['stat'])
+      && typeof entry['base_stat'] === 'number' && Number.isFinite(entry['base_stat']) && entry['base_stat'] >= 0);
+}
+
+function isType(value: unknown): value is PokemonType {
+  return isRecord(value) && Number.isInteger(value['id']) && typeof value['name'] === 'string'
+    && Array.isArray(value['pokemon'])
+    && value['pokemon'].every((entry: unknown) => isRecord(entry) && isResource(entry['pokemon']) && Number.isInteger(entry['slot']));
+}
+
+@Injectable({ providedIn: 'root' })
+export class PokemonService {
+  private readonly baseUrl = environment.pokeApiBaseUrl.replace(/\/$/, '');
+  private readonly pokemonCache = new Map<string, Observable<Pokemon>>();
+  private readonly typeCache = new Map<string, Observable<PokemonType>>();
+  private readonly listCache = new Map<string, Observable<ApiResourceList>>();
+
+  // Inyección por constructor: requisito académico y facilidad para probar HTTP.
+  constructor(private readonly http: HttpClient) {}
+
+  getPokemon(identifier: string | number): Observable<Pokemon> {
+    const raw = String(identifier).trim().toLowerCase();
+    const key = /^\d+$/.test(raw) ? String(Number(raw)) : raw;
+    if (!/^(?:[1-9]\d*|[a-z][a-z0-9-]*)$/.test(key)) {
+      return throwError(() => new PokemonApiError('Ingresá un nombre completo o un número de Pokédex válido.', 404));
+    }
+    return this.cached(this.pokemonCache, key, () => this.request(`/pokemon/${encodeURIComponent(key)}`, isPokemon).pipe(
+      map((pokemon) => {
+        // El catálogo consulta nombres y el modal números: ambos reutilizan la misma respuesta.
+        for (const alias of [String(pokemon.id), pokemon.name]) {
+          if (!this.pokemonCache.has(alias) && this.pokemonCache.size >= 240) {
+            const oldest = this.pokemonCache.keys().next().value;
+            if (oldest !== undefined) this.pokemonCache.delete(oldest);
+          }
+          this.pokemonCache.set(alias, of(pokemon));
+        }
+        return pokemon;
+      }),
+    ), 240);
+  }
+
+  getPokemonPage(offset = 0, limit = 24): Observable<PokemonPage> {
+    const safeOffset = Math.max(0, Math.floor(offset));
+    const safeLimit = Math.min(24, Math.max(1, Math.floor(limit)));
+    return this.list(`/pokemon?offset=${safeOffset}&limit=${safeLimit}`).pipe(
+      switchMap((page) => this.getPokemonSummaries(page.results.map((entry) => entry.name)).pipe(
+        map((items) => ({ items, total: page.count })),
+      )),
+    );
+  }
+
+  getPokemonSummaries(names: string[]): Observable<PokemonSummary[]> {
+    // mergeMap limita la concurrencia; el índice restaura el orden de PokéAPI.
+    return from(names.map((name, index) => ({ name, index }))).pipe(
+      mergeMap(({ name, index }) => this.getPokemon(name).pipe(
+        map((pokemon) => ({ index, summary: toSummary(pokemon) })),
+      ), 6),
+      toArray(),
+      map((items) => items.sort((a, b) => a.index - b.index).map((entry) => entry.summary)),
+    );
+  }
+
+  getTypes(): Observable<NamedApiResource[]> {
+    return this.list('/type?limit=100').pipe(map((page) => page.results));
+  }
+
+  getType(name: string): Observable<PokemonType> {
+    const key = name.trim().toLowerCase();
+    return this.cached(this.typeCache, key, () => this.request(`/type/${encodeURIComponent(key)}`, isType), 100);
+  }
+
+  private list(path: string): Observable<ApiResourceList> {
+    return this.cached(this.listCache, path, () => this.request(path, isList), 40);
+  }
+
+  private cached<T>(cache: Map<string, Observable<T>>, key: string, fetch: () => Observable<T>, limit: number): Observable<T> {
+    const existing = cache.get(key);
+    if (existing) return existing;
+    const result = fetch().pipe(
+      catchError((error: unknown) => {
+        cache.delete(key); // Los errores no impiden que Reintentar consulte otra vez.
+        return throwError(() => error);
+      }),
+      shareReplay({ bufferSize: 1, refCount: true }),
+    );
+    if (cache.size >= limit) {
+      const oldest = cache.keys().next().value;
+      if (oldest !== undefined) cache.delete(oldest);
+    }
+    cache.set(key, result);
+    return result;
+  }
+
+  private request<T>(path: string, validate: (value: unknown) => value is T): Observable<T> {
+    return this.http.get<unknown>(`${this.baseUrl}${path}`).pipe(
+      timeout(15000),
+      map((response) => {
+        if (!validate(response)) throw new PokemonApiError('PokéAPI devolvió datos inesperados. Intentá nuevamente.', 502);
+        return response;
+      }),
+      catchError((error: unknown) => {
+        if (error instanceof PokemonApiError) return throwError(() => error);
+        if (error instanceof TimeoutError) {
+          return throwError(() => new PokemonApiError('La conexión tardó demasiado. Revisá tu conexión y reintentá.'));
+        }
+        if (error instanceof HttpErrorResponse) {
+          const message = error.status === 404 ? 'No encontramos ese Pokémon o tipo.'
+            : error.status === 0 ? 'No pudimos conectar con PokéAPI. Revisá tu conexión a Internet.'
+              : 'PokéAPI no pudo completar la consulta. Intentá nuevamente.';
+          return throwError(() => new PokemonApiError(message, error.status));
+        }
+        return throwError(() => new PokemonApiError('No se pudo cargar la información. Intentá nuevamente.'));
+      }),
+    );
+  }
+}

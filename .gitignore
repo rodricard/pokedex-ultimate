@@ -68,3 +68,22 @@ testem.log
 # System files
 .DS_Store
 Thumbs.db
+
+# Local development backups and verification artifacts
+/.local-backup/
+/.artifacts/
+
+# Private configuration and credentials
+.env
+.env.*
+!.env.example
+*.keystore
+*.jks
+*.p12
+*.pfx
+*.key
+*.pem
+local.properties
+key.properties
+/.aws/
+/.codex/
