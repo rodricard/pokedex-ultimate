@@ -129,3 +129,9 @@ El orden se controla en TeamService.reorder: valida los índices, mueve un integ
 El comparador usa forkJoin para recibir ambos Pokémon, verifica que sus IDs sean distintos y presenta estadísticas identificadas por nombre. Los totales se calculan sumando las seis estadísticas; no son un pronóstico de combate.
 
 Las habilidades consultan /ability/{name}: se selecciona un nombre español y la última entrada española de descripción disponible en la respuesta. Si solo hay inglés se indica explícitamente. Una falla permite reintentar sin perder el resto de la ficha.
+
+## Cómo explicar el filtro por generación
+
+`/generation` aporta las opciones; `/generation/{name}` aporta las especies de cada generación. El servicio filtra nombres o números nacionales y los ordena por número antes de solicitar los detalles visibles. Usa `/pokemon-species/{name}` para conocer la variedad predeterminada y luego consulta su Pokémon. Así no confunde una especie con una forma alternativa ni mantiene rangos de IDs escritos a mano.
+
+El catálogo conserva la lista general mientras muestra los resultados filtrados. Cambiar generación o búsqueda cancela la consulta anterior con switchMap; limpiar restaura el catálogo. Cada tanda trabaja con hasta seis cadenas de solicitudes simultáneas y reutiliza cachés. El selector no representa todos los Pokémon que aparecen en los juegos de una región: representa las especies que debutaron en la generación.

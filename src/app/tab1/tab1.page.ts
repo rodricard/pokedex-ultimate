@@ -1,11 +1,11 @@
 import { Component, DestroyRef, OnInit, computed, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { IonContent, IonHeader, IonToolbar, IonButton, IonSearchbar, IonGrid, IonRow, IonCol, IonSpinner, IonInfiniteScroll, IonInfiniteScrollContent, IonIcon, InfiniteScrollCustomEvent, SearchbarCustomEvent } from '@ionic/angular';
+import { IonContent, IonHeader, IonToolbar, IonButton, IonSearchbar, IonGrid, IonRow, IonCol, IonSpinner, IonInfiniteScroll, IonInfiniteScrollContent, IonIcon, IonSelect, IonSelectOption, InfiniteScrollCustomEvent, SearchbarCustomEvent } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import { arrowForwardOutline, searchOutline, shieldCheckmarkOutline } from 'ionicons/icons';
 import { Subject, catchError, map, of, switchMap, timer } from 'rxjs';
-import { PokemonSummary } from '../models/pokemon.model';
+import { NamedApiResource, PokemonSummary } from '../models/pokemon.model';
 import { PokemonActionsService } from '../shared/pokemon-actions.service';
 import { PokemonApiError, PokemonService } from '../services/pokemon.service';
 import { TeamService } from '../services/team.service';
@@ -13,7 +13,7 @@ import { PokemonCardComponent } from '../shared/pokemon-card.component';
 
 @Component({
   selector: 'app-tab1', standalone: true, templateUrl: 'tab1.page.html', styleUrl: 'tab1.page.scss',
-  imports: [IonContent, IonHeader, IonToolbar, IonButton, IonSearchbar, IonGrid, IonRow, IonCol, IonSpinner, IonInfiniteScroll, IonInfiniteScrollContent, IonIcon, RouterLink, PokemonCardComponent],
+  imports: [IonContent, IonHeader, IonToolbar, IonButton, IonSearchbar, IonGrid, IonRow, IonCol, IonSpinner, IonInfiniteScroll, IonInfiniteScrollContent, IonIcon, IonSelect, IonSelectOption, RouterLink, PokemonCardComponent],
 })
 export class Tab1Page implements OnInit {
   readonly pokemon = signal<PokemonSummary[]>([]);
@@ -25,8 +25,13 @@ export class Tab1Page implements OnInit {
   readonly searchResult = signal<PokemonSummary[]>([]);
   readonly searchError = signal('');
   readonly searchTotal = signal(0);
+  readonly generations = signal<NamedApiResource[]>([]);
+  readonly generation = signal('');
+  readonly loadingGenerations = signal(false);
+  readonly generationsError = signal('');
+  readonly filtered = computed(() => Boolean(this.query() || this.generation()));
   private searchLimit = 24;
-  readonly visiblePokemon = computed(() => this.query() ? this.searchResult() : this.pokemon());
+  readonly visiblePokemon = computed(() => this.filtered() ? this.searchResult() : this.pokemon());
   private readonly searches = new Subject<string>();
   private offset = 0;
   constructor(private api: PokemonService, public team: TeamService, private destroyRef: DestroyRef, public actions: PokemonActionsService) {
@@ -36,8 +41,10 @@ export class Tab1Page implements OnInit {
   ngOnInit(): void {
     // switchMap cancela la consulta anterior inmediatamente, incluso durante el debounce.
     this.searches.pipe(
-      switchMap(query => query ? timer(400).pipe(
-        switchMap(() => this.api.searchPokemon(query, this.searchLimit)),
+      switchMap(query => this.filtered() ? timer(query ? 400 : 0).pipe(
+        switchMap(() => this.generation()
+          ? this.api.getGenerationPokemon(this.generation(), query, this.searchLimit)
+          : this.api.searchPokemon(query, this.searchLimit)),
         map(page => ({ ...page, error: '' })),
         catchError((error: unknown) => of({ items: [], total: 0, error: error instanceof PokemonApiError && error.status === 404 ? '' : 'No pudimos buscar. Revisá tu conexión e intentá de nuevo.' })),
       ) : of({ items: [], total: 0, error: '' })),
@@ -49,17 +56,43 @@ export class Tab1Page implements OnInit {
       this.searching.set(false);
     });
     this.loadMore();
+    this.loadGenerations();
   }
+
+  loadGenerations(): void {
+    if (this.loadingGenerations()) return;
+    this.loadingGenerations.set(true); this.generationsError.set('');
+    this.api.getGenerations().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: generations => { this.generations.set(generations); this.loadingGenerations.set(false); },
+      error: () => { this.generationsError.set('No pudimos cargar las generaciones. Podés seguir usando el catálogo.'); this.loadingGenerations.set(false); },
+    });
+  }
+
+  generationLabel(name: string): string {
+    return name ? `Generación ${name.replace('generation-', '').toUpperCase()}` : 'Todas las generaciones';
+  }
+
+  setGeneration(name: string): void {
+    if (name && !this.generations().some(generation => generation.name === name)) return;
+    this.generation.set(name);
+    this.resetSearch();
+  }
+
+  clearFilters(): void { this.generation.set(''); this.query.set(''); this.resetSearch(); }
 
   search(event: SearchbarCustomEvent): void {
     const query = (event.detail.value ?? '').trim().toLowerCase().replace(/^#/, '');
     this.query.set(query);
+    this.resetSearch();
+  }
+
+  private resetSearch(): void {
     this.searchLimit = 24;
     this.searchTotal.set(0);
     this.searchResult.set([]);
     this.searchError.set('');
-    this.searching.set(Boolean(query));
-    this.searches.next(query);
+    this.searching.set(this.filtered());
+    this.searches.next(this.query());
   }
 
   retrySearch(): void { this.searching.set(true); this.searchError.set(''); this.searches.next(this.query()); }

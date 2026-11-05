@@ -24,3 +24,8 @@ También se incluyen estas capturas reales del 5 de noviembre de 2026:
 - [compare-desktop.png](compare-desktop.png): comparador con una selección modificada por los controles.
 - [compare-mobile.png](compare-mobile.png): comparador a 390 px.
 - [team-order.png](team-order.png): lista de ordenamiento después de probar botones y arrastre.
+
+## Capturas del filtro por generación
+
+- [generation-desktop.png](generation-desktop.png): generación II, contador y listado inicial.
+- [generation-mobile.png](generation-mobile.png): combinación de generación II y búsqueda «chiko», con opción de limpiar filtros, a 390 px.

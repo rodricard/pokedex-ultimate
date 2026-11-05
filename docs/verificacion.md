@@ -11,7 +11,7 @@ Se trabajó sobre la aplicación Ionic tabs existente con Angular Standalone, No
 | Comando ejecutado | Resultado final |
 | --- | --- |
 | `npm run build` | Compilación de producción exitosa; sin errores ni advertencias |
-| `npm test -- --watch=false` | 41 pruebas aprobadas en 9 archivos |
+| `npm test -- --watch=false` | 49 pruebas aprobadas en 10 archivos |
 | `npm run lint` | Análisis estático completado; todos los archivos pasan |
 
 Las pruebas cubren, entre otros casos, solicitudes HTTP y su reutilización, límite de concurrencia, errores y respuestas inválidas, búsqueda con espera y cancelación, paginación recuperable, cambio de tipo, conversiones y estadísticas del modal, límite de seis integrantes, duplicados, persistencia y fallos del almacenamiento.
@@ -20,7 +20,7 @@ Las pruebas unitarias utilizan respuestas controladas y datos de prueba. Esto pe
 
 ## Recorridos en navegador con API real
 
-Resultado final: **12 de 12 recorridos aprobados**, sin errores de consola ni excepciones JavaScript. Máximo observado: **seis solicitudes simultáneas** a PokéAPI. No hubo errores HTTP o de red inesperados. Se comprobaron catálogo de 24, detalles y cierre, búsqueda por nombre y número fuera de la página, filtros y paginación por tipo, equipo de seis, persistencia tras recargar, eliminación, cancelación y confirmación de vaciado, vistas de 390/320 px, scroll infinito y recuperación de conexión.
+Resultado final: **13 de 13 recorridos aprobados**, sin errores de consola ni excepciones JavaScript. Máximo observado en el recorrido completo: **siete solicitudes simultáneas** a PokéAPI, contando índices y detalles. Cada tanda de detalles o cadenas especie/detalle mantiene un límite de seis. No hubo errores HTTP o de red inesperados. Se comprobaron catálogo de 24, detalles y cierre, búsqueda por nombre y número fuera de la página, filtros y paginación por tipo, equipo de seis, persistencia tras recargar, eliminación, cancelación y confirmación de vaciado, vistas de 390/320 px, scroll infinito y recuperación de conexión.
 
 El script `scripts/browser-smoke.mjs` utiliza Chrome DevTools Protocol y Node.js, sin dependencias adicionales. Requiere compilar con `npm run build` y Chrome iniciado con depuración local en el puerto 9222, un perfil de prueba independiente y modo headless. Ejecutar `node scripts/browser-smoke.mjs`: sirve exclusivamente `www/` en 127.0.0.1:4173 y genera el informe temporal en `.artifacts/browser/report.json`. Borra únicamente el almacenamiento del origen de prueba. El puerto 4173 debe estar libre.
 
@@ -44,6 +44,9 @@ Los artefactos temporales y perfiles de navegador se mantienen fuera del reposit
 
 ## Verificación de las mejoras
 
-La suite final contiene 41 pruebas en 9 archivos. El navegador completó 12 recorridos, incluidos búsqueda parcial «char», habilidades en español, selección de nuevos Pokémon en el comparador, doce barras de comparación, vista móvil y orden del equipo con botones y un arrastre real mediante eventos de ratón. Se comprobó el orden tras recargar. No se registraron errores de consola, excepciones JavaScript ni fallos de red inesperados.
+La suite final contiene 49 pruebas en 10 archivos. El navegador completó 13 recorridos, incluidos búsqueda parcial «char», habilidades en español, selección de nuevos Pokémon en el comparador, doce barras de comparación, vista móvil y orden del equipo con botones y un arrastre real mediante eventos de ratón. Se comprobó el orden tras recargar. No se registraron errores de consola, excepciones JavaScript ni fallos de red inesperados.
 
 Se inició `npm start -- --host 0.0.0.0 --port 8100` y se verificó HTTP 200 desde la computadora sobre la dirección LAN. El usuario confirmó el 5 de noviembre de 2026 que la aplicación carga correctamente en su Android. La confirmación corresponde a la versión web; faltan los resultados individuales del resto de los recorridos y no se verificó un APK.
+## Filtro por generaciones
+
+El 5 de noviembre de 2026: build sin advertencias, lint correcto y 49 pruebas aprobadas en 10 archivos. Chrome completó 13 recorridos sin errores de consola ni excepciones JavaScript. Se verificó la selección real mediante ion-select, generación II (24 y 48 resultados), «chiko», exclusión del número 25, generación III con Deoxys y resolución de su variedad predeterminada, limpieza de filtros y presentación a 390 px. Las pruebas unitarias cubren cancelación al cambiar de generación, recuperación de errores, combinación de filtros y concurrencia de seis cadenas especie/detalle.

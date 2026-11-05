@@ -4,6 +4,7 @@ import { Observable, TimeoutError, catchError, from, map, mergeMap, of, shareRep
 import { environment } from '../../environments/environment';
 import { ApiResourceList, NamedApiResource, Pokemon, PokemonPage, PokemonSummary, toSummary } from '../models/pokemon.model';
 import { PokemonType } from '../models/pokemon-type.model';
+import { PokemonGeneration, PokemonSpecies } from '../models/pokemon-generation.model';
 
 export class PokemonApiError extends Error {
   constructor(message: string, public readonly status = 0) {
@@ -58,11 +59,29 @@ function isType(value: unknown): value is PokemonType {
     && value['pokemon'].every((entry: unknown) => isRecord(entry) && isResource(entry['pokemon']) && Number.isInteger(entry['slot']));
 }
 
+function speciesId(resource: NamedApiResource): number {
+  return Number(resource.url.match(/\/pokemon-species\/(\d+)\/?$/)?.[1]);
+}
+
+function isGeneration(value: unknown): value is PokemonGeneration {
+  return isRecord(value) && Number.isInteger(value['id']) && typeof value['name'] === 'string'
+    && Array.isArray(value['pokemon_species']) && value['pokemon_species'].every((item: unknown) =>
+      isResource(item) && Number.isInteger(speciesId(item)) && speciesId(item) > 0);
+}
+
+function isSpecies(value: unknown): value is PokemonSpecies {
+  return isRecord(value) && Array.isArray(value['varieties'])
+    && value['varieties'].every((item: unknown) => isRecord(item) && typeof item['is_default'] === 'boolean' && isResource(item['pokemon']))
+    && value['varieties'].some((item: { is_default: boolean }) => item.is_default);
+}
+
 @Injectable({ providedIn: 'root' })
 export class PokemonService {
   private readonly baseUrl = environment.pokeApiBaseUrl.replace(/\/$/, '');
   private readonly pokemonCache = new Map<string, Observable<Pokemon>>();
   private readonly typeCache = new Map<string, Observable<PokemonType>>();
+  private readonly generationCache = new Map<string, Observable<PokemonGeneration>>();
+  private readonly speciesCache = new Map<string, Observable<PokemonSpecies>>();
   private readonly listCache = new Map<string, Observable<ApiResourceList>>();
   private readonly abilityCache = new Map<string, Observable<{ name: string; description: string; language: string }>>();
 
@@ -150,6 +169,31 @@ export class PokemonService {
 
   getTypes(): Observable<NamedApiResource[]> {
     return this.list('/type?limit=100').pipe(map((page) => page.results));
+  }
+
+  getGenerations(): Observable<NamedApiResource[]> {
+    return this.list('/generation?limit=100').pipe(map(page => page.results));
+  }
+
+  getGenerationPokemon(name: string, query = '', limit = 24): Observable<PokemonPage> {
+    const generation = this.cached(this.generationCache, name,
+      () => this.request(`/generation/${encodeURIComponent(name)}`, isGeneration), 30);
+    const term = query.trim().toLowerCase();
+    return generation.pipe(
+      map(data => [...data.pokemon_species]
+        .filter(species => /^\d+$/.test(term) ? speciesId(species) === Number(term) : species.name.includes(term))
+        .sort((a, b) => speciesId(a) - speciesId(b))),
+      switchMap(matches => from(matches.slice(0, Math.max(1, limit)).map((species, index) => ({ species, index }))).pipe(
+        // La especie declara su variedad predeterminada: no suponemos que sus nombres coincidan.
+        mergeMap(({ species, index }) => this.cached(this.speciesCache, species.name,
+          () => this.request(`/pokemon-species/${encodeURIComponent(species.name)}`, isSpecies), 240).pipe(
+          switchMap(data => this.getPokemon(data.varieties.find(variety => variety.is_default)!.pokemon.name)),
+          map(pokemon => ({ index, item: toSummary(pokemon) })),
+        ), 6),
+        toArray(),
+        map(results => ({ items: results.sort((a, b) => a.index - b.index).map(result => result.item), total: matches.length })),
+      )),
+    );
   }
 
   getType(name: string): Observable<PokemonType> {

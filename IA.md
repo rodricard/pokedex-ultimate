@@ -67,7 +67,7 @@ Los detalles finales de ejecución y las limitaciones se registran en [docs/veri
 
 ## Comprobaciones realizadas con asistencia de IA
 
-El **5 de noviembre de 2026**, Codex ejecutó la compilación de producción, las pruebas unitarias y el análisis estático. La ejecución final de compilación terminó sin errores ni advertencias, las **41 pruebas de 9 archivos** pasaron y lint terminó correctamente.
+El **5 de noviembre de 2026**, Codex ejecutó la compilación de producción, las pruebas unitarias y el análisis estático. La ejecución final de compilación terminó sin errores ni advertencias, las **49 pruebas de 10 archivos** pasaron y lint terminó correctamente.
 
 Codex también preparó y ejecutó recorridos de interacción en Chrome contra la aplicación local con consultas reales a PokéAPI. Las comprobaciones de desconexión y respuestas inexistentes generan fallos esperados deliberadamente para evaluar su tratamiento. Los resultados finales de esos recorridos se detallan en el informe de verificación.
 
@@ -104,3 +104,8 @@ El usuario autorizó todas las mejoras propuestas con el mensaje: «si hazlo tod
 Codex implementó búsqueda parcial con índice de nombres, orden del equipo persistido mediante ion-reorder y botones, traducción del tipo especial shadow y descripciones de habilidades de PokéAPI, y un comparador de dos Pokémon con seis estadísticas y totales calculados. Se modificaron servicios, catálogo, detalles, equipo y componentes compartidos; se añadieron `pokemon-compare/`, `ability-info.component.ts` y pruebas en `services/improvements.spec.ts`. Se ampliaron los recorridos de navegador y las capturas.
 
 Se preparó el servidor web de la red local para una prueba en el Android del usuario. El usuario confirmó posteriormente que la aplicación carga correctamente en el teléfono. Sigue pendiente registrar cada recorrido funcional en ese dispositivo. No se instaló Android Studio ni se generó un APK.
+## Filtro por generaciones
+
+El usuario pidió mejoras como filtros por generación y solicitó opciones futuras, mencionando un combate contra bot como posible ampliación. Codex añadió el filtro por generación combinado con la búsqueda, limpieza de filtros, conteo de coincidencias y carga ampliable. No se implementó combate: permanece como propuesta.
+
+La lista y las especies se obtienen de PokéAPI. Se consulta la variedad predeterminada de cada especie para evitar asumir que especie y Pokémon tienen el mismo nombre (por ejemplo, Deoxys). Se añadieron interfaces en `models/pokemon-generation.model.ts`, métodos y cachés en PokemonService, controles del catálogo y ocho pruebas nuevas. El recorrido real añadió selección de generaciones II/III, búsqueda, paginación, limpieza y vista móvil. Esta función nueva no tiene todavía una confirmación de prueba humana en el teléfono.

@@ -161,7 +161,7 @@ try {
 
   await check('Búsqueda parcial y comparador con doce barras reales', async () => {
     await search('char');
-    await waitFor(() => document.querySelectorAll('app-tab1 app-pokemon-card').length >= 3, 'búsqueda parcial char');
+    await waitFor(() => document.querySelectorAll('app-tab1 app-pokemon-card').length >= 3 && [...document.querySelectorAll('app-tab1 app-pokemon-card h3')].every(item => item.textContent.includes('char')), 'búsqueda parcial char');
     const names = await evaluate(() => [...document.querySelectorAll('app-tab1 app-pokemon-card h3')].map(item => item.textContent.trim()));
     assert.ok(names.includes('charmander') && names.includes('charmeleon') && names.includes('charizard'));
     await screenshot('partial-search.png');
@@ -185,6 +185,37 @@ try {
     await click('ion-modal ion-buttons ion-button');
     await waitFor(() => !document.querySelector('ion-modal'), 'cerrar comparador');
     await cdp('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1100, deviceScaleFactor: 1, mobile: false });
+  });
+  await check('Generaciones: selección real, paginación, búsqueda combinada y limpiar filtros', async () => {
+    const selectGeneration = async (label) => {
+      await click('app-tab1 ion-select');
+      await waitFor(() => document.querySelector('ion-alert')?.presented === true, 'selector de generaciones');
+      await new Promise(resolve => setTimeout(resolve, 350));
+      await evaluate((text) => [...document.querySelectorAll('ion-alert .alert-radio-button')].find(button => button.textContent.trim() === text).click(), label);
+      await evaluate(() => [...document.querySelectorAll('ion-alert .alert-button')].find(button => button.textContent.trim() === 'Aplicar').click());
+      await waitFor(() => !document.querySelector('ion-alert'), 'aplicar generación');
+    };
+    await waitFor(() => document.querySelectorAll('app-tab1 ion-select-option').length > 2, 'lista real generaciones');
+    await selectGeneration('Generación II');
+    await waitFor(() => document.querySelectorAll('app-tab1 app-pokemon-card').length === 24 && /chikorita/i.test(document.querySelector('app-tab1 app-pokemon-card').textContent), '24 especies generación II');
+    await screenshot('generation-desktop.png');
+    await evaluate(() => [...document.querySelectorAll('app-tab1 ion-button')].find(button => button.textContent.includes('Ver más coincidencias')).click());
+    await waitFor(() => document.querySelectorAll('app-tab1 app-pokemon-card').length === 48, 'ampliar generación II');
+    await search('chiko');
+    await waitFor(() => document.querySelectorAll('app-tab1 app-pokemon-card').length === 1 && /chikorita/i.test(document.querySelector('app-tab1 app-pokemon-card').textContent), 'nombre dentro de generación');
+    await cdp('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+    await evaluate(() => document.querySelector('app-tab1 .generation-filter').scrollIntoView({ block: 'start' }));
+    await screenshot('generation-mobile.png');
+    assert.ok(await evaluate(async () => { const content = await document.querySelector('app-tab1 ion-content').getScrollElement(); return content.scrollWidth <= content.clientWidth + 1; }));
+    await search('25');
+    await waitFor(() => document.querySelector('app-tab1 .empty-state')?.textContent.includes('No encontramos'), 'número de otra generación excluido');
+    await selectGeneration('Generación III');
+    await search('deoxys');
+    await waitFor(() => document.querySelectorAll('app-tab1 app-pokemon-card').length === 1 && /deoxys normal/i.test(document.querySelector('app-tab1 app-pokemon-card').textContent), 'variedad predeterminada de deoxys');
+    await click('app-tab1 .clear-filters');
+    await waitFor(() => document.querySelectorAll('app-tab1 app-pokemon-card').length === 24 && document.querySelector('app-tab1 ion-searchbar').value === '', 'limpiar filtros restaura catálogo');
+    await cdp('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1100, deviceScaleFactor: 1, mobile: false });
+    await evaluate(async () => document.querySelector('app-tab1 ion-content').scrollToTop(0));
   });
   await check('Tipos reales: filtro, paginación, detalles y agregar al equipo', async () => {
     await click('ion-tab-button[tab="tab2"]');
