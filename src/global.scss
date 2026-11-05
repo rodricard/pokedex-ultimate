@@ -1,37 +1,47 @@
-/*
- * App Global CSS
- * ----------------------------------------------------------------------------
- * Put style rules here that you want to apply globally. These styles are for
- * the entire app and not just one component. Additionally, this file can be
- * used as an entry point to import other CSS/Sass files to be included in the
- * output CSS.
- * For more information on global stylesheets, visit the documentation:
- * https://ionicframework.com/docs/layout/global-stylesheets
- */
-
-/* Core CSS required for Ionic components to work properly */
 @import "@ionic/angular/css/core.css";
-
-/* Basic CSS for apps built with Ionic */
 @import "@ionic/angular/css/normalize.css";
 @import "@ionic/angular/css/structure.css";
 @import "@ionic/angular/css/typography.css";
 @import "@ionic/angular/css/display.css";
-
-/* Optional CSS utils that can be commented out */
 @import "@ionic/angular/css/padding.css";
-@import "@ionic/angular/css/float-elements.css";
 @import "@ionic/angular/css/text-alignment.css";
-@import "@ionic/angular/css/text-transformation.css";
 @import "@ionic/angular/css/flex-utils.css";
 
-/**
- * Ionic Dark Mode
- * -----------------------------------------------------
- * For more info, please see:
- * https://ionicframework.com/docs/theming/dark-mode
- */
-
-/* @import "@ionic/angular/css/palettes/dark.always.css"; */
-/* @import "@ionic/angular/css/palettes/dark.class.css"; */
-@import '@ionic/angular/css/palettes/dark.system.css';
+* { box-sizing: border-box; }
+body { -webkit-font-smoothing: antialiased; }
+a { text-decoration: none; }
+button { font: inherit; }
+:focus-visible { outline: 3px solid #2563eb; outline-offset: 3px; }
+ion-toolbar { --border-width: 0; --min-height: 70px; }
+ion-header { box-shadow: none !important; border-bottom: 1px solid #e9edf2; }
+ion-button { --ion-color-primary: #dc2626; --ion-color-primary-rgb: 220,38,38; text-transform: none; font-weight: 650; letter-spacing: 0; --border-radius: 12px; min-height: 44px; }
+ion-spinner { color: var(--ion-color-primary); }
+ion-grid.pokemon-grid { padding: 0; margin: 0 -8px; }
+.pokemon-grid ion-col { padding: 8px; }
+.page-shell { width: 100%; max-width: 1120px; margin: auto; padding: 30px 32px 14px; padding-left: max(32px, env(safe-area-inset-left)); padding-right: max(32px, env(safe-area-inset-right)); }
+.topbar { max-width: 1120px; margin: auto; padding: 0 32px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.brand { display: flex; align-items: center; gap: 10px; font-size: 19px; color: #1e293b; font-weight: 750; letter-spacing: -.6px; }
+.brand strong { color: #ef4444; font-weight: 750; }
+.pokeball { flex-shrink: 0; display: inline-block; width: 28px; height: 28px; border: 2px solid #dc2626; border-radius: 50%; background: linear-gradient(#ef4444 46%, #dc2626 46%, #dc2626 55%, white 55%); position: relative; }
+.pokeball::after { content: ''; width: 9px; height: 9px; background: white; border: 2px solid #dc2626; border-radius: 50%; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); }
+.pokeball.large { width: 60px; height: 60px; margin-bottom: 12px; opacity: .5; }.pokeball.large::after { width: 18px; height: 18px; }.pokeball.tiny { width: 15px; height: 15px; }.pokeball.tiny::after { width: 5px; height: 5px; border-width: 1px; }
+.team-pill { display: flex; align-items: center; gap: 8px; padding: 9px 12px; border: 1px solid #e9edf2; border-radius: 11px; color: #64748b; font-size: 12px; min-height: 44px; }
+.team-pill ion-icon { color: #ef4444; font-size: 17px; }.team-pill b { background: #fff0ef; color: #dc2626; padding: 3px 6px; border-radius: 5px; font-size: 11px; }
+.eyebrow { margin: 0 0 9px; color: #64748b; font-size: 10px; font-weight: 750; letter-spacing: 1.8px; }
+.section-heading { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.section-heading h2 { margin: 0; font-weight: 750; font-size: 23px; letter-spacing: -.7px; }
+.count-label { color: #64748b; background: #eef2f6; padding: 7px 10px; font-size: 11px; border-radius: 7px; white-space: nowrap; }
+.empty-state, .error-state, .loading-state { text-align: center; padding: 44px 24px; color: #64748b; border-radius: 20px; line-height: 1.6; margin: 20px 0; }
+.empty-state { background: white; border: 1px dashed #dce3ed; }.empty-state h3 { color: #1e293b; font-weight: 700; }.empty-state p { font-size: 14px; }.error-state { background: #fff0ef; color: #a62d2d; }.loading-state p { font-size: 13px; }.info-banner { display: flex; align-items: center; gap: 10px; padding: 14px 18px; background: #fff4df; border: 1px solid #f5e5c5; border-radius: 12px; color: #735316; font-size: 13px; margin: 16px 0; }
+.page-footer { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; color: #64748b; font-size: 10px; padding: 30px 0 15px; }.page-footer > span:last-child { margin-left: auto; }
+ion-modal.pokemon-detail-modal { --width: 520px; --height: min(90%, 850px); --border-radius: 24px; --box-shadow: 0 20px 80px #1e293b40; }
+ion-toast { --border-radius: 14px; --background: #1e293b; --color: white; }
+@media (max-width: 600px) {
+  .page-shell { padding: 20px 16px 12px; padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
+  .topbar { padding: 0 16px; }.brand { font-size: 16px; gap: 7px; }.team-pill { padding: 7px; }.team-pill > span { display: none; }
+  .section-heading { align-items: flex-start; flex-direction: column; gap: 10px; }.section-heading h2 { font-size: 21px; }
+  ion-grid.pokemon-grid { margin: 0 -5px; }.pokemon-grid ion-col { padding: 5px; }
+  .page-footer > span:last-child { width: 100%; margin: 3px 0 0; }
+  ion-modal.pokemon-detail-modal { --width: 100%; --height: 100%; --border-radius: 0; }
+}
+@media(prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }

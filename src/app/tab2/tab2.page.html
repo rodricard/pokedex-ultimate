@@ -1,17 +1,61 @@
-<ion-header [translucent]="true">
-  <ion-toolbar>
-    <ion-title>
-      Tab 2
-    </ion-title>
-  </ion-toolbar>
+﻿<ion-header class="ion-no-border">
+  <ion-toolbar><ion-title>Tipos Pokémon</ion-title></ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">Tab 2</ion-title>
-    </ion-toolbar>
-  </ion-header>
+<ion-content>
+  <main class="page-shell">
+    <section class="types-intro">
+      <div><p class="eyebrow">CADA TIPO, UN NUEVO MUNDO</p><h1>Encontrá tu elemento.</h1><p>Del fuego al hielo. Explorá los tipos y descubrí nuevos compañeros para tu equipo.</p></div>
+      <div class="types-symbol" aria-hidden="true"><ion-icon name="layers-outline"></ion-icon></div>
+    </section>
 
-  <app-explore-container name="Tab 2 page"></app-explore-container>
+    <section class="types-panel" aria-labelledby="types-title">
+      <div class="section-heading"><h2 id="types-title">Explorá los tipos</h2>@if (types().length) { <ion-badge color="light">{{ types().length }} tipos</ion-badge> }</div>
+      @if (loadingTypes()) {
+        <div class="loading-state" role="status"><ion-spinner name="crescent" aria-hidden="true"></ion-spinner><p>Cargando tipos…</p></div>
+      } @else if (typesError()) {
+        <div class="error-state" role="alert"><p>{{ typesError() }}</p><ion-button fill="outline" (click)="loadTypes()"><ion-icon slot="start" name="refresh-outline" aria-hidden="true"></ion-icon>Reintentar</ion-button></div>
+      } @else if (!types().length) {
+        <div class="empty-state"><p>No hay tipos disponibles en este momento.</p><ion-button fill="outline" (click)="loadTypes()">Volver a consultar</ion-button></div>
+      } @else {
+        <div class="type-options" aria-label="Seleccionar tipo Pokémon">
+          @for (type of types(); track type.name) {
+            <ion-chip class="type-option" [class.selected]="selectedType() === type.name"
+              [style.--type-color]="typeColor(type.name)" [style.--type-tint]="typeTint(type.name)"
+              role="button" tabindex="0" [attr.aria-pressed]="selectedType() === type.name"
+              (click)="selectType(type.name)" (keydown.enter)="selectType(type.name)" (keydown.space)="$event.preventDefault(); selectType(type.name)">
+              {{ typeLabel(type.name) }}
+            </ion-chip>
+          }
+        </div>
+      }
+    </section>
+
+    @if (selectedType()) {
+      <section class="type-results" aria-labelledby="results-title" [attr.aria-busy]="loadingPokemon()">
+        <div class="section-heading result-heading">
+          <div><p class="eyebrow">EXPLORANDO</p><h2 id="results-title">Pokémon de tipo {{ typeLabel(selectedType()) }}</h2></div>
+          @if (total()) { <span class="result-count">{{ pokemon().length }} de {{ total() }}</span> }
+        </div>
+        @if (pokemon().length) {
+          <ion-grid class="pokemon-grid"><ion-row>
+            @for (item of pokemon(); track item.id) {
+              <ion-col size="6" size-md="4" size-lg="3"><app-pokemon-card [pokemon]="item"></app-pokemon-card></ion-col>
+            }
+          </ion-row></ion-grid>
+        }
+        @if (loadingPokemon()) {
+          <div class="loading-state" role="status"><ion-spinner name="crescent" aria-hidden="true"></ion-spinner><p>Buscando Pokémon de tipo {{ typeLabel(selectedType()) }}…</p></div>
+        } @else if (pokemonError()) {
+          <div class="error-state" role="alert"><p>{{ pokemonError() }}</p><ion-button fill="outline" (click)="retryPokemon()"><ion-icon slot="start" name="refresh-outline" aria-hidden="true"></ion-icon>Reintentar</ion-button></div>
+        } @else if (!pokemon().length) {
+          <div class="empty-state"><h3>Este tipo todavía no tiene Pokémon disponibles</h3><p>Probá con otro de los tipos de arriba.</p></div>
+        } @else if (pokemon().length < total()) {
+          <div class="load-more"><ion-button fill="outline" (click)="loadMore()"><ion-icon slot="start" name="arrow-down-outline" aria-hidden="true"></ion-icon>Cargar más Pokémon</ion-button><p>Se cargan hasta 24 resultados por vez.</p></div>
+        }
+      </section>
+    } @else if (!loadingTypes() && !typesError() && types().length) {
+      <section class="empty-state choose-type"><ion-icon name="layers-outline" aria-hidden="true"></ion-icon><h2>¿Qué tipo te representa?</h2><p>Elegí uno para descubrir sus Pokémon, consultar sus estadísticas y sumarlos a tu equipo.</p></section>
+    }
+  </main>
 </ion-content>

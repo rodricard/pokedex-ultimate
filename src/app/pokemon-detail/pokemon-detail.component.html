@@ -1,0 +1,19 @@
+<ion-header><ion-toolbar><ion-title>Ficha Pokémon</ion-title><ion-buttons slot="end"><ion-button aria-label="Cerrar detalles" (click)="close()"><ion-icon name="close-outline" slot="icon-only" /></ion-button></ion-buttons></ion-toolbar></ion-header>
+<ion-content>
+  @if (loading()) { <div class="loading-state" role="status"><ion-spinner name="crescent" /><p>Cargando detalles…</p></div> }
+  @if (error()) { <div class="error-state" role="alert"><p>{{ error() }}</p><ion-button (click)="load()">Reintentar</ion-button></div> }
+  @if (pokemon(); as detail) { @if (summary(); as item) {
+    <div class="detail-hero" [style.background]="typeTint(item.types[0])">
+      <span class="detail-number">{{ dexNumber(detail.id) }}</span><img [src]="item.image" [alt]="displayName(detail.name)" width="210" height="210" (error)="imageError($event)" /><h1>{{ displayName(detail.name) }}</h1>
+      <div class="detail-types">@for (type of item.types; track type) { <ion-badge [style.background]="typeColor(type)">{{ typeLabel(type) }}</ion-badge> }</div>
+    </div>
+    <div class="detail-body">
+      <div class="measurements"><div><span>Altura</span><strong>{{ detail.height / 10 | number:'1.0-1' }} <small>m</small></strong></div><div><span>Peso</span><strong>{{ detail.weight / 10 | number:'1.0-1' }} <small>kg</small></strong></div></div>
+      <h2>Habilidades</h2><div class="abilities">@for (ability of detail.abilities; track ability.ability.name) { <span>{{ displayName(ability.ability.name) }} @if (ability.is_hidden) { <small>Oculta</small> }</span> }</div>
+      <div class="stats-heading"><h2>Estadísticas base</h2><span>Escala de 0 a 255</span></div>
+      <div class="stats">@for (stat of detail.stats; track stat.stat.name) { <div class="stat"><span>{{ statLabels[stat.stat.name] || stat.stat.name }}</span><strong>{{ stat.base_stat }}</strong><ion-progress-bar [value]="progress(stat.base_stat)" [style.--progress-background]="typeColor(item.types[0])" [attr.aria-label]="(statLabels[stat.stat.name] || stat.stat.name) + ': ' + stat.base_stat" /></div> }</div>
+      <ion-button expand="block" class="detail-action" [fill]="team.contains(detail.id) ? 'outline' : 'solid'" [disabled]="team.full() && !team.contains(detail.id)" (click)="actions.toggleTeam(item)"><ion-icon [name]="team.contains(detail.id) ? 'remove-outline' : 'add-outline'" slot="start" />{{ team.contains(detail.id) ? 'Quitar de mi equipo' : 'Agregar a mi equipo' }}</ion-button>
+      @if (team.full() && !team.contains(detail.id)) { <p class="full-note" role="status">Equipo completo: quitá un integrante para liberar un lugar.</p> }
+    </div>
+  } }
+</ion-content>

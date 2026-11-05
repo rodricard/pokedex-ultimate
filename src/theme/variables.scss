@@ -1,2 +1,12 @@
-// For information on how to create your own theme, please refer to:
-// https://ionicframework.com/docs/theming/
+:root {
+  --ion-color-primary: #ef4444; --ion-color-primary-rgb: 239,68,68;
+  --ion-color-primary-contrast: #fff; --ion-color-primary-contrast-rgb: 255,255,255;
+  --ion-color-primary-shade: #dc2626; --ion-color-primary-tint: #f05757;
+  --ion-color-secondary: #64748b; --ion-color-secondary-rgb: 100,116,139;
+  --ion-color-secondary-contrast: #fff; --ion-color-secondary-shade: #58667a; --ion-color-secondary-tint: #748297;
+  --ion-color-success: #267844; --ion-color-success-rgb: 38,120,68; --ion-color-success-contrast: #fff;
+  --ion-color-success-shade: #216a3c; --ion-color-success-tint: #3c8657;
+  --ion-background-color: #f8fafc; --ion-text-color: #1e293b;
+  --ion-toolbar-background: #fff; --ion-card-background: #fff;
+  --ion-font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+}

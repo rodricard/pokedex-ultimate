@@ -1,17 +1,62 @@
-<ion-header [translucent]="true">
-  <ion-toolbar>
-    <ion-title>
-      Tab 3
-    </ion-title>
-  </ion-toolbar>
+﻿<ion-header class="ion-no-border">
+  <ion-toolbar><ion-title>Mi equipo</ion-title></ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">Tab 3</ion-title>
-    </ion-toolbar>
-  </ion-header>
+<ion-content>
+  <main class="page-shell">
+    <section class="team-overview" aria-labelledby="team-title">
+      <div>
+        <p class="eyebrow">TU PRÓXIMA AVENTURA</p>
+        <h1 id="team-title">Un gran equipo empieza con vos.</h1>
+        <p>Elegí hasta seis compañeros y encontrá tu combinación favorita.</p>
+      </div>
+      <div class="team-counter" aria-live="polite">
+        <ion-icon name="shield-checkmark-outline" aria-hidden="true"></ion-icon>
+        <div><strong>{{ team.members().length }}<span> / 6</span></strong><small>{{ team.full() ? 'Equipo completo' : 'Integrantes' }}</small></div>
+      </div>
+      <div class="team-slots" aria-label="Espacios del equipo">
+        @for (slot of slots; track slot) {
+          <span class="team-slot" [class.filled]="slot <= team.members().length"
+            [attr.aria-label]="'Espacio ' + slot + (slot <= team.members().length ? ' ocupado' : ' libre')">{{ slot }}</span>
+        }
+      </div>
+    </section>
 
-  <app-explore-container name="Tab 3 page"></app-explore-container>
+    @if (team.storageError()) {
+      <div class="error-state" role="alert">{{ team.storageError() }}</div>
+    }
+
+    @if (team.members().length === 0) {
+      <section class="empty-state team-empty">
+        <ion-icon name="shield-checkmark-outline" aria-hidden="true"></ion-icon>
+        <h2>Todavía no tenés Pokémon en tu equipo</h2>
+        <p>Explorá la Pokédex y agregá a tus favoritos. Tu equipo se guarda en este dispositivo.</p>
+        <ion-button routerLink="/tabs/tab1">Explorar Pokémon<ion-icon slot="end" name="arrow-forward-outline" aria-hidden="true"></ion-icon></ion-button>
+      </section>
+    } @else {
+      <section class="composition" aria-labelledby="composition-title">
+        <div><h2 id="composition-title">Tu combinación de tipos</h2><p>{{ composition().length }} tipos presentes en tu equipo</p></div>
+        <div class="composition-badges">
+          @for (type of composition(); track type.name) {
+            <ion-badge [style.background]="typeTint(type.name)" [style.color]="typeColor(type.name)">{{ typeLabel(type.name) }} <span>×{{ type.count }}</span></ion-badge>
+          }
+        </div>
+      </section>
+
+      <div class="section-heading team-heading">
+        <div><p class="eyebrow">LISTOS PARA EXPLORAR</p><h2>Tus compañeros</h2></div>
+        <ion-button fill="clear" color="danger" (click)="confirmClear()"><ion-icon slot="start" name="trash-outline" aria-hidden="true"></ion-icon>Vaciar equipo</ion-button>
+      </div>
+      <ion-grid class="pokemon-grid">
+        <ion-row>
+          @for (pokemon of team.members(); track pokemon.id) {
+            <ion-col size="6" size-md="4" size-lg="3"><app-pokemon-card [pokemon]="pokemon" [teamMode]="true"></app-pokemon-card></ion-col>
+          }
+        </ion-row>
+      </ion-grid>
+      @if (!team.full()) {
+        <div class="add-companions"><p>Te {{ 6 - team.members().length === 1 ? 'queda 1 espacio' : 'quedan ' + (6 - team.members().length) + ' espacios' }} por descubrir.</p><ion-button fill="outline" routerLink="/tabs/tab1">Buscar compañeros<ion-icon slot="end" name="arrow-forward-outline" aria-hidden="true"></ion-icon></ion-button></div>
+      }
+    }
+  </main>
 </ion-content>
