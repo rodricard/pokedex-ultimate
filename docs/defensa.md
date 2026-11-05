@@ -34,7 +34,7 @@ Un `Observable` representa el resultado de una operación que puede completarse 
 
 El catálogo pide 24 referencias y obtiene sus detalles con un máximo de seis solicitudes simultáneas. Al llegar al final se pide otro grupo. En Tipos, se obtiene la lista de referencias del tipo y se consultan los detalles de los grupos que el usuario solicita. La aplicación no descarga de entrada todos los detalles de la API.
 
-La búsqueda consulta un nombre completo o un número directamente en la API. Por eso puede encontrar un Pokémon que aún no apareció al desplazar el catálogo. La pausa al escribir evita pedir datos por cada pulsación.
+La búsqueda por nombre filtra fragmentos en un índice completo obtenido de la API y descarga solo los detalles visibles. Un número consulta el detalle directamente. Así encuentra Pokémon fuera del catálogo cargado; la pausa de 400 ms evita consultas por cada pulsación.
 
 ## Datos y conversiones
 
