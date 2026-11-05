@@ -5,7 +5,8 @@ import { IonContent, IonHeader, IonToolbar, IonButton, IonSearchbar, IonGrid, Io
 import { addIcons } from 'ionicons';
 import { arrowForwardOutline, searchOutline, shieldCheckmarkOutline } from 'ionicons/icons';
 import { Subject, catchError, map, of, switchMap, timer } from 'rxjs';
-import { PokemonSummary, toSummary } from '../models/pokemon.model';
+import { PokemonSummary } from '../models/pokemon.model';
+import { PokemonActionsService } from '../shared/pokemon-actions.service';
 import { PokemonApiError, PokemonService } from '../services/pokemon.service';
 import { TeamService } from '../services/team.service';
 import { PokemonCardComponent } from '../shared/pokemon-card.component';
@@ -23,10 +24,12 @@ export class Tab1Page implements OnInit {
   readonly searching = signal(false);
   readonly searchResult = signal<PokemonSummary[]>([]);
   readonly searchError = signal('');
+  readonly searchTotal = signal(0);
+  private searchLimit = 24;
   readonly visiblePokemon = computed(() => this.query() ? this.searchResult() : this.pokemon());
   private readonly searches = new Subject<string>();
   private offset = 0;
-  constructor(private api: PokemonService, public team: TeamService, private destroyRef: DestroyRef) {
+  constructor(private api: PokemonService, public team: TeamService, private destroyRef: DestroyRef, public actions: PokemonActionsService) {
     addIcons({ arrowForwardOutline, searchOutline, shieldCheckmarkOutline });
   }
 
@@ -34,13 +37,14 @@ export class Tab1Page implements OnInit {
     // switchMap cancela la consulta anterior inmediatamente, incluso durante el debounce.
     this.searches.pipe(
       switchMap(query => query ? timer(400).pipe(
-        switchMap(() => this.api.getPokemon(query)),
-        map(pokemon => ({ items: [toSummary(pokemon)], error: '' })),
-        catchError((error: unknown) => of({ items: [], error: error instanceof PokemonApiError && error.status === 404 ? '' : 'No pudimos buscar. Revisá tu conexión e intentá de nuevo.' })),
-      ) : of({ items: [], error: '' })),
+        switchMap(() => this.api.searchPokemon(query, this.searchLimit)),
+        map(page => ({ ...page, error: '' })),
+        catchError((error: unknown) => of({ items: [], total: 0, error: error instanceof PokemonApiError && error.status === 404 ? '' : 'No pudimos buscar. Revisá tu conexión e intentá de nuevo.' })),
+      ) : of({ items: [], total: 0, error: '' })),
       takeUntilDestroyed(this.destroyRef),
     ).subscribe(result => {
       this.searchResult.set(result.items);
+      this.searchTotal.set(result.total);
       this.searchError.set(result.error);
       this.searching.set(false);
     });
@@ -50,6 +54,8 @@ export class Tab1Page implements OnInit {
   search(event: SearchbarCustomEvent): void {
     const query = (event.detail.value ?? '').trim().toLowerCase().replace(/^#/, '');
     this.query.set(query);
+    this.searchLimit = 24;
+    this.searchTotal.set(0);
     this.searchResult.set([]);
     this.searchError.set('');
     this.searching.set(Boolean(query));
@@ -57,6 +63,7 @@ export class Tab1Page implements OnInit {
   }
 
   retrySearch(): void { this.searching.set(true); this.searchError.set(''); this.searches.next(this.query()); }
+  moreSearch(): void { this.searchLimit += 24; this.retrySearch(); }
 
   loadMore(event?: InfiniteScrollCustomEvent): void {
     if (this.loading()) { void event?.target.complete(); return; }

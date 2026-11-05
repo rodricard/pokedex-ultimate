@@ -67,7 +67,7 @@ Los detalles finales de ejecución y las limitaciones se registran en [docs/veri
 
 ## Comprobaciones realizadas con asistencia de IA
 
-El **5 de noviembre de 2026**, Codex ejecutó la compilación de producción, las pruebas unitarias y el análisis estático. La ejecución final de compilación terminó sin errores ni advertencias, las **35 pruebas de 8 archivos** pasaron y lint terminó correctamente.
+El **5 de noviembre de 2026**, Codex ejecutó la compilación de producción, las pruebas unitarias y el análisis estático. La ejecución final de compilación terminó sin errores ni advertencias, las **41 pruebas de 9 archivos** pasaron y lint terminó correctamente.
 
 Codex también preparó y ejecutó recorridos de interacción en Chrome contra la aplicación local con consultas reales a PokéAPI. Las comprobaciones de desconexión y respuestas inexistentes generan fallos esperados deliberadamente para evaluar su tratamiento. Los resultados finales de esos recorridos se detallan en el informe de verificación.
 
@@ -96,3 +96,11 @@ No se afirma que el estudiante haya ejecutado pruebas, validado un APK o aprobad
 ## Responsabilidad académica
 
 La asistencia de IA no sustituye la comprensión del proyecto. Para la defensa, se recomienda seguir el flujo de una consulta desde la página hasta el servicio, explicar las interfaces y las conversiones de unidades, demostrar el límite de seis integrantes y distinguir la persistencia local de una base de datos remota. La [guía de defensa](docs/defensa.md) acompaña esa revisión, sin afirmar que ya se realizó.
+
+## Ampliación solicitada el 5 de noviembre de 2026
+
+El usuario autorizó todas las mejoras propuestas con el mensaje: «si hazlo todo». Confirmó: «tengo un celular android pero no tengo android studio».
+
+Codex implementó búsqueda parcial con índice de nombres, orden del equipo persistido mediante ion-reorder y botones, traducción del tipo especial shadow y descripciones de habilidades de PokéAPI, y un comparador de dos Pokémon con seis estadísticas y totales calculados. Se modificaron servicios, catálogo, detalles, equipo y componentes compartidos; se añadieron `pokemon-compare/`, `ability-info.component.ts` y pruebas en `services/improvements.spec.ts`. Se ampliaron los recorridos de navegador y las capturas.
+
+Se preparó el servidor web de la red local para una prueba en el Android del usuario. Verificar HTTP desde la computadora no demuestra que el teléfono haya completado los recorridos; queda pendiente de su confirmación. No se instaló Android Studio ni se generó un APK.

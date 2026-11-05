@@ -1,4 +1,4 @@
-﻿import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ModalController } from '@ionic/angular';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { Observable, of, throwError } from 'rxjs';
@@ -36,7 +36,7 @@ describe('PokemonDetailComponent: ficha real y acciones', () => {
     await TestBed.configureTestingModule({
       imports: [PokemonDetailComponent],
       providers: [
-        { provide: PokemonService, useValue: { getPokemon } },
+        { provide: PokemonService, useValue: { getPokemon, getAbility: (name: string) => of({ name, description: 'Descripción de prueba', language: 'es' }) } },
         { provide: ModalController, useValue: { dismiss } },
         { provide: PokemonActionsService, useValue: { toggleTeam } },
       ],

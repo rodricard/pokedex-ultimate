@@ -1,11 +1,12 @@
-﻿import { DestroyRef, inject } from '@angular/core';
+import { DestroyRef, inject } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { SearchbarCustomEvent } from '@ionic/angular';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { Observable, Subject, of, throwError } from 'rxjs';
-import { Pokemon, PokemonPage, PokemonSummary } from '../models/pokemon.model';
+import { Observable, Subject, of, throwError, map } from 'rxjs';
+import { Pokemon, PokemonPage, PokemonSummary, toSummary } from '../models/pokemon.model';
 import { PokemonApiError, PokemonService } from '../services/pokemon.service';
 import { TeamService } from '../services/team.service';
+import { PokemonActionsService } from '../shared/pokemon-actions.service';
 import { Tab1Page } from './tab1.page';
 
 function summary(id: number): PokemonSummary {
@@ -41,8 +42,8 @@ describe('Tab1Page: catálogo y búsqueda', () => {
       items: Array.from({ length: 24 }, (_, index) => summary(offset + index + 1)),
       total: 48,
     }));
-    const api = { getPokemon, getPokemonPage } as unknown as PokemonService;
-    page = TestBed.runInInjectionContext(() => new Tab1Page(api, new TeamService(), inject(DestroyRef)));
+    const api = { getPokemon, getPokemonPage, searchPokemon: (query: string) => getPokemon(query).pipe(map(pokemon => ({ items: [toSummary(pokemon)], total: 1 }))) } as unknown as PokemonService;
+    page = TestBed.runInInjectionContext(() => new Tab1Page(api, new TeamService(), inject(DestroyRef), {} as PokemonActionsService));
     page.ngOnInit();
   });
 

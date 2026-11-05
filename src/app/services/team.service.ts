@@ -48,6 +48,15 @@ export class TeamService {
     return this.persist([]);
   }
 
+  reorder(from: number, to: number): boolean {
+    const members = [...this.members()];
+    if (!Number.isInteger(from) || !Number.isInteger(to) || from < 0 || to < 0 || from >= members.length || to >= members.length) return false;
+    if (from === to) return true;
+    const [member] = members.splice(from, 1);
+    members.splice(to, 0, member);
+    return this.persist(members);
+  }
+
   private restore(): void {
     try {
       const stored = localStorage.getItem(TEAM_STORAGE_KEY);

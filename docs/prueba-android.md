@@ -1,0 +1,29 @@
+# Prueba en Android por Wi-Fi
+
+La aplicación puede probarse en Chrome del teléfono sin Android Studio. Esto verifica la versión web; no instala una aplicación nativa ni genera un APK.
+
+1. Conectar computadora y teléfono a la misma red Wi-Fi.
+2. Desde el proyecto, ejecutar `npm start -- --host 0.0.0.0 --port 8100`.
+3. Abrir en Chrome del teléfono la dirección que la terminal muestra como **Network**, seguida de `/tabs/tab1`. En esta sesión se detectó `http://192.168.0.4:8100/tabs/tab1`; puede cambiar al reconectar la computadora.
+4. Mantener el servidor y la computadora encendidos. Para detenerlo, usar Ctrl+C en su terminal.
+
+Si la página no abre, comprobar que ambos equipos estén en la misma red, que no sea una red de invitados con aislamiento y que Windows permita Node.js en la red privada. No hace falta abrir puertos del router ni exponer la aplicación a Internet. Los permisos del firewall no fueron modificados automáticamente.
+
+## Casos que debe comprobar el usuario
+
+- Abrir las tres pestañas; comprobar que la barra inferior y botones sean accesibles.
+- Buscar «char», borrar la búsqueda y buscar «150»; revisar que el teclado no impida usar la pantalla.
+- Abrir detalles, leer habilidades y desplazar hasta las seis estadísticas.
+- Abrir el comparador, elegir dos nombres completos o números y probar una selección diferente.
+- Agregar seis Pokémon, comprobar el límite y quitar un integrante.
+- Abrir Ordenar equipo, arrastrar un integrante y usar las flechas; recargar y verificar que conserva el orden.
+- Cancelar y confirmar Vaciar equipo.
+- Girar la pantalla; revisar espacios, imágenes y ausencia de desplazamiento horizontal.
+- Revisar el botón Atrás de Chrome y cómo se cierran los modales.
+- Desconectar temporalmente la red, buscar un número no consultado y reintentar al reconectar.
+
+El equipo pertenece al origen del navegador: `localhost:8100`, la IP local y el servidor de pruebas `127.0.0.1:4173` tienen almacenamientos diferentes. No se espera que compartan el equipo.
+
+## Resultado
+
+Servidor accesible desde la computadora: verificado. Pruebas físicas desde el teléfono: pendientes de confirmación del usuario. Registrar navegador, modelo del teléfono, resultado y problemas reales en IA.md.

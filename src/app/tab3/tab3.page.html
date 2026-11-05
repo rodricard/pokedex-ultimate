@@ -1,4 +1,4 @@
-﻿<ion-header class="ion-no-border">
+<ion-header class="ion-no-border">
   <ion-toolbar><ion-title>Mi equipo</ion-title></ion-toolbar>
 </ion-header>
 
@@ -47,13 +47,27 @@
         <div><p class="eyebrow">LISTOS PARA EXPLORAR</p><h2>Tus compañeros</h2></div>
         <ion-button fill="clear" color="danger" (click)="confirmClear()"><ion-icon slot="start" name="trash-outline" aria-hidden="true"></ion-icon>Vaciar equipo</ion-button>
       </div>
-      <ion-grid class="pokemon-grid">
+      <ion-button class="order-toggle" fill="outline" (click)="ordering.set(!ordering())">{{ ordering() ? 'Terminar de ordenar' : 'Ordenar equipo' }}</ion-button>
+<p role="status">{{ orderMessage() }}</p>
+@if (ordering()) {
+  <p>Arrastrá el asa o usá las flechas. El orden se guarda automáticamente.</p>
+  <ion-reorder-group [disabled]="false" (ionReorderEnd)="reorder($event)">
+    @for (pokemon of team.members(); track pokemon.id; let index = $index) {
+      <ion-item><ion-label>{{ index + 1 }}. {{ pokemon.name }}</ion-label>
+        <ion-button fill="clear" [disabled]="index === 0" [attr.aria-label]="'Subir a ' + pokemon.name" (click)="move(index, index - 1)">↑</ion-button>
+        <ion-button fill="clear" [disabled]="index === team.members().length - 1" [attr.aria-label]="'Bajar a ' + pokemon.name" (click)="move(index, index + 1)">↓</ion-button>
+        <ion-reorder slot="end" [attr.aria-label]="'Arrastrar a ' + pokemon.name" />
+      </ion-item>
+    }
+  </ion-reorder-group>
+} @else {
+<ion-grid class="pokemon-grid">
         <ion-row>
           @for (pokemon of team.members(); track pokemon.id) {
             <ion-col size="6" size-md="4" size-lg="3"><app-pokemon-card [pokemon]="pokemon" [teamMode]="true"></app-pokemon-card></ion-col>
           }
         </ion-row>
-      </ion-grid>
+      </ion-grid> }
       @if (!team.full()) {
         <div class="add-companions"><p>Te {{ 6 - team.members().length === 1 ? 'queda 1 espacio' : 'quedan ' + (6 - team.members().length) + ' espacios' }} por descubrir.</p><ion-button fill="outline" routerLink="/tabs/tab1">Buscar compañeros<ion-icon slot="end" name="arrow-forward-outline" aria-hidden="true"></ion-icon></ion-button></div>
       }

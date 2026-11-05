@@ -1,8 +1,8 @@
-﻿import { Component, computed } from '@angular/core';
+import { Component, computed, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
   AlertController, IonBadge, IonButton, IonCol, IonContent, IonGrid,
-  IonHeader, IonIcon, IonRow, IonTitle, IonToolbar,
+  IonHeader, IonIcon, IonRow, IonTitle, IonToolbar, IonReorder, IonReorderGroup, IonItem, IonLabel, ReorderEndCustomEvent,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import { arrowForwardOutline, shieldCheckmarkOutline, trashOutline } from 'ionicons/icons';
@@ -16,9 +16,19 @@ import { typeColor, typeLabel, typeTint } from '../shared/type-theme';
   templateUrl: 'tab3.page.html',
   styleUrls: ['tab3.page.scss'],
   imports: [RouterLink, IonBadge, IonButton, IonCol, IonContent, IonGrid,
-    IonHeader, IonIcon, IonRow, IonTitle, IonToolbar, PokemonCardComponent],
+    IonHeader, IonIcon, IonRow, IonTitle, IonToolbar, IonReorder, IonReorderGroup, IonItem, IonLabel, PokemonCardComponent],
 })
 export class Tab3Page {
+  readonly ordering = signal(false);
+  readonly orderMessage = signal('');
+  reorder(event: ReorderEndCustomEvent): void {
+    this.move(event.detail.from, event.detail.to);
+    event.detail.complete(false);
+  }
+  move(from: number, to: number): void {
+    if (this.team.reorder(from, to)) this.orderMessage.set('Orden del equipo guardado.');
+    else void this.actions.notify(this.team.storageError() || 'No se pudo cambiar el orden.');
+  }
   readonly typeLabel = typeLabel;
   readonly typeColor = typeColor;
   readonly typeTint = typeTint;

@@ -64,6 +64,7 @@ export class PokemonService {
   private readonly pokemonCache = new Map<string, Observable<Pokemon>>();
   private readonly typeCache = new Map<string, Observable<PokemonType>>();
   private readonly listCache = new Map<string, Observable<ApiResourceList>>();
+  private readonly abilityCache = new Map<string, Observable<{ name: string; description: string; language: string }>>();
 
   // Inyección por constructor: requisito académico y facilidad para probar HTTP.
   constructor(private readonly http: HttpClient) {}
@@ -97,6 +98,43 @@ export class PokemonService {
         map((items) => ({ items, total: page.count })),
       )),
     );
+  }
+
+  searchPokemon(query: string, limit = 24): Observable<PokemonPage> {
+    const term = query.trim().toLowerCase();
+    if (/^\d+$/.test(term)) {
+      return this.getPokemon(term).pipe(map(pokemon => ({ items: [toSummary(pokemon)], total: 1 })));
+    }
+    if (!term) return of({ items: [], total: 0 });
+    // Solo se descarga el índice de nombres. Los detalles se obtienen por tandas.
+    return this.list('/pokemon?limit=1').pipe(
+      switchMap(first => this.list(`/pokemon?limit=${first.count}`)),
+      map(index => index.results.filter(item => item.name.includes(term))
+        .sort((a, b) => Number(b.name === term) - Number(a.name === term))),
+      switchMap(matches => this.getPokemonSummaries(matches.slice(0, Math.max(1, limit)).map(item => item.name))
+        .pipe(map(items => ({ items, total: matches.length })))),
+    );
+  }
+
+  getAbility(name: string): Observable<{ name: string; description: string; language: string }> {
+    return this.cached(this.abilityCache, name, () => this.http.get<unknown>(`${this.baseUrl}/ability/${encodeURIComponent(name)}`).pipe(
+      timeout(15000),
+      map(value => {
+        if (!isRecord(value) || !Array.isArray(value['names']) || !Array.isArray(value['flavor_text_entries'])) {
+          throw new PokemonApiError('La habilidad recibida no tiene un formato válido.', 502);
+        }
+        const translated = value['names'].find((item: unknown) => isRecord(item) && isRecord(item['language']) && item['language']['name'] === 'es');
+        const entries = [...value['flavor_text_entries']].reverse();
+        const findLanguage = (language: string) => entries.find((item: unknown) => isRecord(item) && isRecord(item['language']) && item['language']['name'] === language && typeof item['flavor_text'] === 'string');
+        const spanish = findLanguage('es');
+        const entry = spanish ?? findLanguage('en');
+        return {
+          name: isRecord(translated) && typeof translated['name'] === 'string' ? translated['name'] : name.replaceAll('-', ' '),
+          description: isRecord(entry) ? String(entry['flavor_text']).replace(/\s+/g, ' ').trim() : 'No hay descripción disponible en PokéAPI.',
+          language: spanish ? 'es' : entry ? 'en' : '',
+        };
+      }),
+    ), 120);
   }
 
   getPokemonSummaries(names: string[]): Observable<PokemonSummary[]> {

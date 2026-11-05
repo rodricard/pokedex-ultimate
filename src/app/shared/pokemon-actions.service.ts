@@ -36,6 +36,19 @@ export class PokemonActionsService {
     await this.notify(messages[result]);
   }
 
+  async openComparison(): Promise<void> {
+    if (this.opening) return;
+    this.opening = true;
+    try {
+      const { PokemonCompareComponent } = await import('../pokemon-compare/pokemon-compare.component');
+      const overlay = await this.modal.create({ component: PokemonCompareComponent, cssClass: 'pokemon-compare-modal' });
+      await overlay.present();
+      await overlay.onDidDismiss();
+    } catch {
+      await this.notify('No se pudo abrir el comparador. Intentá nuevamente.');
+    } finally { this.opening = false; }
+  }
+
   async notify(message: string): Promise<void> {
     const previous = await this.toast.getTop();
     if (previous) await previous.dismiss();

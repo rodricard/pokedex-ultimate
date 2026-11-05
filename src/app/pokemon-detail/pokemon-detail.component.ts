@@ -1,5 +1,6 @@
 import { Component, DestroyRef, Input, OnInit, computed, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { AbilityInfoComponent } from '../shared/ability-info.component';
 import { DecimalPipe } from '@angular/common';
 import { IonHeader, IonToolbar, IonTitle, IonButtons, IonButton, IonContent, IonIcon, IonBadge, IonSpinner, IonProgressBar, ModalController } from '@ionic/angular';
 import { addIcons } from 'ionicons';
@@ -12,7 +13,7 @@ import { dexNumber, displayName, typeColor, typeLabel, typeTint } from '../share
 
 @Component({
   selector: 'app-pokemon-detail', standalone: true,
-  imports: [DecimalPipe, IonHeader, IonToolbar, IonTitle, IonButtons, IonButton, IonContent, IonIcon, IonBadge, IonSpinner, IonProgressBar],
+  imports: [AbilityInfoComponent, DecimalPipe, IonHeader, IonToolbar, IonTitle, IonButtons, IonButton, IonContent, IonIcon, IonBadge, IonSpinner, IonProgressBar],
   templateUrl: './pokemon-detail.component.html', styleUrl: './pokemon-detail.component.scss',
 })
 export class PokemonDetailComponent implements OnInit {

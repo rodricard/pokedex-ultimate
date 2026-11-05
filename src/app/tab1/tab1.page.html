@@ -6,13 +6,14 @@
       <div class="hero-emblem" aria-hidden="true"><span class="orbit orbit-one"></span><span class="orbit orbit-two"></span><span class="hero-pokeball"></span><span class="spark spark-one">+</span><span class="spark spark-two">+</span></div>
       <div class="hero-caption"><span class="live-dot"></span> Cada gran equipo empieza con una elección.</div>
     </section>
-    <section aria-labelledby="catalog-title">
+    <ion-button class="compare-launch" fill="outline" (click)="actions.openComparison()">Comparar dos Pokémon</ion-button>
+<section aria-labelledby="catalog-title">
       <div class="section-heading"><div><p class="eyebrow">EXPLORÁ LA POKÉDEX</p><h2 id="catalog-title">Encontrá tu próximo compañero</h2></div>@if (total()) { <span class="count-label">{{ total() }} Pokémon y formas</span> }</div>
-      <div class="search-panel"><ion-searchbar aria-label="Buscar Pokémon por nombre completo o número" placeholder="Nombre completo o número, ej. pikachu o 25" [debounce]="0" (ionInput)="search($event)" /><p>Buscá en toda la Pokédex · Usá el nombre de la API, con guiones para las formas.</p></div>
+      <div class="search-panel"><ion-searchbar aria-label="Buscar Pokémon por nombre parcial o número" placeholder="Nombre o número, ej. char o 25" [debounce]="0" (ionInput)="search($event)" /><p>Buscá por parte del nombre o por número en toda la Pokédex.</p></div>
       @if (team.full()) { <div class="info-banner" role="status"><ion-icon name="shield-checkmark-outline" aria-hidden="true" /> Equipo completo. Quitá un integrante desde Mi equipo para sumar otro.</div> }
       @if (searching()) { <div class="loading-state" role="status"><ion-spinner name="crescent" /><p>Buscando en la Pokédex…</p></div> }
       @if (query() && searchError()) { <div class="error-state" role="alert"><p>{{ searchError() }}</p><ion-button (click)="retrySearch()">Reintentar búsqueda</ion-button></div> }
-      @if (query() && !searching() && !searchError() && !searchResult().length) { <div class="empty-state"><span class="pokeball large" aria-hidden="true"></span><h3>No encontramos ese Pokémon</h3><p>Probá con el nombre completo o su número de Pokédex.</p></div> }
+      @if (query() && !searching() && !searchError() && !searchResult().length) { <div class="empty-state"><span class="pokeball large" aria-hidden="true"></span><h3>No encontramos ese Pokémon</h3><p>Probá con parte del nombre o su número de Pokédex.</p></div> }
       @if (visiblePokemon().length) {
         <div class="results-heading"><span>{{ query() ? 'Resultado de búsqueda' : 'Todos los Pokémon' }}</span><span>{{ visiblePokemon().length }} {{ visiblePokemon().length === 1 ? 'descubierto' : 'descubiertos' }}</span></div>
         <ion-grid class="pokemon-grid"><ion-row>@for (item of visiblePokemon(); track item.id) { <ion-col size="6" size-md="4" size-lg="3"><app-pokemon-card [pokemon]="item" /></ion-col> }</ion-row></ion-grid>
@@ -20,7 +21,8 @@
       @if (!query() && loading()) { <div class="loading-state" role="status"><ion-spinner name="crescent" /><p>Descubriendo Pokémon…</p></div> }
       @if (!query() && error()) { <div class="error-state" role="alert"><p>{{ error() }}</p><ion-button (click)="loadMore()">Reintentar carga</ion-button></div> }
       @if (!query() && !loading() && !error() && !pokemon().length) { <div class="empty-state"><h3>El catálogo está vacío</h3><ion-button (click)="loadMore()">Volver a cargar</ion-button></div> }
-      <ion-infinite-scroll threshold="180px" [disabled]="!!query() || !!error() || !total() || pokemon().length >= total()" (ionInfinite)="loadMore($event)"><ion-infinite-scroll-content loadingSpinner="crescent" loadingText="Cargando más Pokémon…" /></ion-infinite-scroll>
+      @if (query() && !searching() && !searchError() && searchResult().length < searchTotal()) { <ion-button fill="outline" (click)="moreSearch()">Ver más coincidencias ({{ searchResult().length }} de {{ searchTotal() }})</ion-button> }
+<ion-infinite-scroll threshold="180px" [disabled]="!!query() || !!error() || !total() || pokemon().length >= total()" (ionInfinite)="loadMore($event)"><ion-infinite-scroll-content loadingSpinner="crescent" loadingText="Cargando más Pokémon…" /></ion-infinite-scroll>
     </section>
     <footer class="page-footer"><span class="pokeball tiny" aria-hidden="true"></span> Pokédex Ultimate <span>Datos de PokéAPI · Hecho para explorar</span></footer>
   </main>

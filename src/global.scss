@@ -45,3 +45,4 @@ ion-toast { --border-radius: 14px; --background: #1e293b; --color: white; }
   ion-modal.pokemon-detail-modal { --width: 100%; --height: 100%; --border-radius: 0; }
 }
 @media(prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
+ion-modal.pokemon-compare-modal { --width: 720px; --height: 92%; --border-radius: 22px; } .compare-launch { margin: 0 0 24px; } @media(max-width: 600px) { ion-modal.pokemon-compare-modal { --width: 100%; --height: 100%; --border-radius: 0; } }

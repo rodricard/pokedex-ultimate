@@ -18,10 +18,11 @@ El objetivo es demostrar navegación con Ionic, consumo de una API REST, compone
 ## Funcionalidades
 
 - **Pokémon:** catálogo con imágenes, números, tipos e indicador de pertenencia al equipo. Carga inicial de 24 resultados y carga progresiva con `ion-infinite-scroll`.
-- **Búsqueda:** por nombre completo de la API o número, aunque el Pokémon todavía no esté cargado. Ejemplos: `pikachu`, `25` o `mewtwo`. Los nombres de la API están en inglés; algunas formas utilizan guiones.
-- **Detalles:** modal con imagen, altura en metros, peso en kilogramos, habilidades y seis estadísticas oficiales.
+- **Búsqueda:** por nombre parcial de la API o número, aunque el Pokémon todavía no esté cargado. Ejemplos: `pikachu`, `25` o `mewtwo`. Los nombres de la API están en inglés; algunas formas utilizan guiones.
+- **Detalles:** modal con imagen, altura en metros, peso en kilogramos, habilidades traducidas y sus descripciones desde PokéAPI, y seis estadísticas oficiales. Si no hay descripción española se identifica el texto inglés.
+- **Comparador:** dos Pokémon elegidos por nombre completo o número, seis estadísticas lado a lado, totales calculados y validación de selecciones diferentes.
 - **Tipos:** lista obtenida de la API, selección visual y resultados cargados en grupos de 24.
-- **Mi equipo:** agregar, quitar, evitar duplicados, respetar el límite de seis y vaciar con confirmación. Incluye un resumen de los tipos presentes.
+- **Mi equipo:** agregar, quitar, evitar duplicados, respetar el límite de seis y vaciar con confirmación. Incluye resumen de tipos y orden persistente mediante arrastre o botones accesibles.
 - **Persistencia:** el equipo se recupera al volver a abrir la aplicación en el mismo navegador y origen. Borrar los datos del sitio también borra el equipo; no hay sincronización entre dispositivos.
 - **Estados de interfaz:** carga, ausencia de resultados, errores con reintento y una imagen de reemplazo cuando falta una ilustración.
 
@@ -77,10 +78,10 @@ Verificaciones ejecutadas por Codex el **5 de noviembre de 2026**. Este registro
 | Verificación | Estado |
 | --- | --- |
 | Compilación de producción | `npm run build`: exitosa, sin advertencias en la ejecución final |
-| Pruebas automatizadas | `npm test -- --watch=false`: 35 pruebas aprobadas en 8 archivos |
+| Pruebas automatizadas | `npm test -- --watch=false`: 41 pruebas aprobadas en 9 archivos |
 | Análisis estático | `npm run lint`: todos los archivos analizados pasan |
 | Consultas a PokéAPI real | Aprobadas; máximo observado de seis solicitudes simultáneas |
-| Navegación e interacciones en navegador | 10 recorridos aprobados; sin errores de consola ni excepciones JavaScript |
+| Navegación e interacciones en navegador | 12 recorridos aprobados; sin errores de consola ni excepciones JavaScript |
 | Revisión visual móvil y escritorio | Catálogo y detalles revisados; vistas móviles de 390 y 320 px sin desborde horizontal observado |
 | Android físico / APK | No verificado; no hay una plataforma Android configurada en este proyecto |
 
@@ -96,8 +97,9 @@ Base de la API: `https://pokeapi.co/api/v2`.
 | `/pokemon/{id}` o `/pokemon/{name}` | Información de un Pokémon y búsqueda |
 | `/type` | Lista de tipos disponibles |
 | `/type/{name}` | Pokémon que pertenecen al tipo seleccionado |
+| `/ability/{name}` | Nombre y descripción de habilidades en español, con caché |
 
-Las URL se construyen en `PokemonService` a partir del environment. Las páginas no realizan peticiones HTTP directamente. El servicio obtiene los detalles de cada grupo con un máximo de seis solicitudes simultáneas y reutiliza consultas mediante una caché en memoria. La búsqueda espera una pausa al escribir para reducir solicitudes.
+Las URL se construyen en `PokemonService` a partir del environment. Las páginas no realizan peticiones HTTP directamente. El servicio obtiene los detalles de cada grupo con un máximo de seis solicitudes simultáneas y reutiliza consultas mediante una caché en memoria. La búsqueda espera 400 ms y obtiene un índice de nombres desde la API, reutilizado en memoria. Busca fragmentos en todo ese índice y carga detalles en tandas de 24; el botón de más coincidencias amplía los resultados. Para números consulta directamente el detalle.
 
 `TeamService` concentra las reglas y el almacenamiento. Sus signals permiten que tarjetas, detalles y pestaña de equipo se actualicen cuando cambia la selección. Los componentes compartidos evitan repetir la presentación de las tarjetas y sus acciones.
 
@@ -129,7 +131,7 @@ La aplicación integra `ion-searchbar`, `ion-card`, `ion-grid`, `ion-badge`, `io
 
 ## Capturas y entrega
 
-Se incluyen nueve capturas reales tomadas por Codex en Chrome, con vistas móviles emuladas y de escritorio. Consultá el [índice de capturas](docs/capturas/README.md). No equivalen a pruebas en Android físico.
+Se incluyen trece capturas reales tomadas por Codex en Chrome, con vistas móviles emuladas y de escritorio. Consultá el [índice de capturas](docs/capturas/README.md). No equivalen a pruebas en Android físico.
 
 ![Catálogo en escritorio](docs/capturas/catalog-desktop.png)
 
@@ -161,3 +163,7 @@ No se creó un repositorio remoto ni se ejecutó `git push` durante esta prepara
 - [Configuración de HttpClient en Angular](https://angular.dev/guide/http/setup): proveedor HTTP de la aplicación standalone.
 - [Compatibilidad de versiones de Angular](https://angular.dev/reference/versions): referencia para el entorno de Angular, Node.js y TypeScript.
 - [Componente ion-infinite-scroll de Ionic](https://ionicframework.com/docs/api/infinite-scroll): carga progresiva y finalización del evento de desplazamiento.
+
+## Probar desde un teléfono Android
+
+No requiere Android Studio para la versión web. La guía [Prueba en Android por Wi-Fi](docs/prueba-android.md) explica cómo abrir el servidor local y qué casos comprobar. La prueba en teléfono físico permanece pendiente de confirmación; no se generó un APK.

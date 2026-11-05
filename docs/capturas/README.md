@@ -15,3 +15,12 @@ Capturadas por Codex el 5 de noviembre de 2026 en Chrome, ejecutando la compilac
 | [team-desktop.png](team-desktop.png) | Equipo completo y composición calculada |
 
 Antes de entregar, el estudiante puede agregar capturas propias de búsqueda, equipo vacío y error de conexión, además de una prueba en su teléfono. Si cambia la interfaz, actualizar estas evidencias y registrar las pruebas humanas reales en IA.md.
+
+## Capturas de las mejoras
+
+También se incluyen estas capturas reales del 5 de noviembre de 2026:
+
+- [partial-search.png](partial-search.png): búsqueda por fragmento «char».
+- [compare-desktop.png](compare-desktop.png): comparador con una selección modificada por los controles.
+- [compare-mobile.png](compare-mobile.png): comparador a 390 px.
+- [team-order.png](team-order.png): lista de ordenamiento después de probar botones y arrastre.

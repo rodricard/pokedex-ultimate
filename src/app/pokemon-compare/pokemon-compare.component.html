@@ -1,0 +1,34 @@
+<ion-header><ion-toolbar><ion-title>Comparador</ion-title><ion-buttons slot="end"><ion-button (click)="close()" aria-label="Cerrar comparador">Cerrar</ion-button></ion-buttons></ion-toolbar></ion-header>
+<ion-content>
+  <main class="compare-body">
+    <p class="eyebrow">DOS COMPAÑEROS, DISTINTAS FORTALEZAS</p>
+    <h1>Compará sus estadísticas</h1>
+    <p>Ingresá el nombre completo o número de cada Pokémon.</p>
+    <form (ngSubmit)="compare()">
+      <div class="pair-inputs">
+        <ion-input label="Primer Pokémon" labelPlacement="stacked" fill="outline" name="left" [(ngModel)]="left" placeholder="Ej. bulbasaur" />
+        <ion-input label="Segundo Pokémon" labelPlacement="stacked" fill="outline" name="right" [(ngModel)]="right" placeholder="Ej. charmander" />
+      </div>
+      <ion-button type="submit" expand="block" [disabled]="loading()">Comparar</ion-button>
+    </form>
+    @if (loading()) { <div class="loading-state" role="status"><ion-spinner /><p>Consultando estadísticas…</p></div> }
+    @if (error()) { <div class="error-state" role="alert"><p>{{ error() }}</p><ion-button (click)="compare()">Reintentar</ion-button></div> }
+    @if (pair().length === 2) {
+      <div class="pair-cards">
+        @for (pokemon of pair(); track pokemon.id) {
+          <article><span>{{ dexNumber(pokemon.id) }}</span><img [src]="toSummary(pokemon).image" [alt]="pokemon.name" (error)="imageError($event)" width="120" height="120" /><h2>{{ displayName(pokemon.name) }}</h2><p>@for (type of pokemon.types; track type.type.name) { <span>{{ typeLabel(type.type.name) }} </span> }</p><strong>Total: {{ total(pokemon) }}</strong></article>
+        }
+      </div>
+      <p class="legend">Izquierda: {{ displayName(pair()[0].name) }} · Derecha: {{ displayName(pair()[1].name) }}. Barras sobre 255; el valor mayor se destaca.</p>
+      @for (entry of stats; track entry.name) {
+        <section class="compare-stat" [attr.aria-label]="entry.label">
+          <h3>{{ entry.label }}</h3>
+          <div class="stat-values">@for (pokemon of pair(); track pokemon.id; let index = $index) {
+            <div [class.higher]="stat(pokemon, entry.name) > stat(pair()[1 - index], entry.name)"><strong>{{ stat(pokemon, entry.name) }}</strong><ion-progress-bar [value]="stat(pokemon, entry.name) / 255" [attr.aria-label]="pokemon.name + ': ' + stat(pokemon, entry.name)" /></div>
+          }</div>
+        </section>
+      }
+      <p class="legend">Son estadísticas base oficiales. No incluyen nivel, naturaleza ni entrenamiento; el total no determina quién gana un combate.</p>
+    }
+  </main>
+</ion-content>

@@ -140,6 +140,7 @@ try {
     assert.match(text, /Bulbasaur/i);
     assert.match(text, /0[.,]7/);
     assert.match(text, /6[.,]9/);
+    await waitFor(() => [...document.querySelectorAll('app-ability-info strong')].some(item => item.textContent.includes('Espesura')), 'habilidad traducida desde API');
     await screenshot('detail-desktop.png');
     await click('ion-modal ion-buttons ion-button');
     await waitFor(() => !document.querySelector('ion-modal'), 'modal cerrado');
@@ -147,7 +148,7 @@ try {
 
   await check('Búsqueda remota por nombre y número fuera de los cargados', async () => {
     await search('pikachu');
-    await waitFor(() => document.querySelectorAll('app-tab1 app-pokemon-card').length === 1 && /pikachu/i.test(document.querySelector('app-tab1 app-pokemon-card').textContent), 'pikachu por nombre');
+    await waitFor(() => document.querySelectorAll('app-tab1 app-pokemon-card').length >= 1 && /pikachu/i.test(document.querySelector('app-tab1 app-pokemon-card').textContent), 'pikachu por nombre');
     await search('150');
     await waitFor(() => document.querySelectorAll('app-tab1 app-pokemon-card').length === 1 && /mewtwo/i.test(document.querySelector('app-tab1 app-pokemon-card').textContent), 'Mewtwo por número150');
     await click('app-tab1 app-pokemon-card .team-button');
@@ -158,6 +159,33 @@ try {
     await waitFor(() => document.querySelectorAll('app-tab1 app-pokemon-card').length === 24, 'catálogo restaurado');
   });
 
+  await check('Búsqueda parcial y comparador con doce barras reales', async () => {
+    await search('char');
+    await waitFor(() => document.querySelectorAll('app-tab1 app-pokemon-card').length >= 3, 'búsqueda parcial char');
+    const names = await evaluate(() => [...document.querySelectorAll('app-tab1 app-pokemon-card h3')].map(item => item.textContent.trim()));
+    assert.ok(names.includes('charmander') && names.includes('charmeleon') && names.includes('charizard'));
+    await screenshot('partial-search.png');
+    await search('');
+    await click('app-tab1 .compare-launch');
+    await waitFor(() => document.querySelectorAll('app-pokemon-compare ion-progress-bar').length === 12, 'comparador con doce barras');
+    assert.match(await evaluate(() => document.querySelector('app-pokemon-compare').textContent), /bulbasaur/i);
+    await evaluate(async () => {
+      const input = await document.querySelector('app-pokemon-compare ion-input[name="right"]').getInputElement();
+      input.value = '25'; input.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+    });
+    await click('app-pokemon-compare ion-button[type="submit"]');
+    await waitFor(() => [...document.querySelectorAll('app-pokemon-compare h2')].some(item => item.textContent.includes('pikachu')), 'comparar una selección nueva');
+    await screenshot('compare-desktop.png');
+    await cdp('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+    assert.ok(await evaluate(async () => {
+      const element = await document.querySelector('app-pokemon-compare ion-content').getScrollElement();
+      return element.scrollWidth <= element.clientWidth + 1;
+    }));
+    await screenshot('compare-mobile.png');
+    await click('ion-modal ion-buttons ion-button');
+    await waitFor(() => !document.querySelector('ion-modal'), 'cerrar comparador');
+    await cdp('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1100, deviceScaleFactor: 1, mobile: false });
+  });
   await check('Tipos reales: filtro, paginación, detalles y agregar al equipo', async () => {
     await click('ion-tab-button[tab="tab2"]');
     await waitFor(() => document.querySelectorAll('app-tab2 .type-option').length >= 18, 'tipos API');
@@ -191,6 +219,32 @@ try {
     await screenshot('team-desktop.png');
   });
 
+  await check('Orden del equipo mediante botones y arrastre persiste al recargar', async () => {
+    const original = await evaluate(() => JSON.parse(localStorage.getItem('pokedex-ultimate.team.v1')).map(p => p.id));
+    await click('app-tab3 .order-toggle');
+    await waitFor(() => document.querySelectorAll('app-tab3 ion-reorder-group ion-item').length === 6, 'lista para ordenar');
+    await click('app-tab3 ion-reorder-group ion-item:first-child ion-button:nth-of-type(2)');
+    const reordered = await evaluate(() => JSON.parse(localStorage.getItem('pokedex-ultimate.team.v1')).map(p => p.id));
+    assert.deepEqual(reordered, [original[1], original[0], ...original.slice(2)]);
+    await evaluate(() => document.querySelector('app-tab3 ion-reorder-group').scrollIntoView({ block: 'center' }));
+    await new Promise(resolve => setTimeout(resolve, 400));
+    const points = await evaluate(() => [...document.querySelectorAll('app-tab3 ion-reorder')].slice(0, 2).map(item => {
+      const rect = item.getBoundingClientRect(); return { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 };
+    }));
+    await cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', ...points[0] });
+    await cdp('Input.dispatchMouseEvent', { type: 'mousePressed', ...points[0], button: 'left', clickCount: 1 });
+    for (let step = 1; step <= 10; step++) {
+      await cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: points[0].x, y: points[0].y + (points[1].y - points[0].y) * step / 10, button: 'left', buttons: 1 });
+      await new Promise(resolve => setTimeout(resolve, 40));
+    }
+    await cdp('Input.dispatchMouseEvent', { type: 'mouseReleased', ...points[1], button: 'left', clickCount: 1 });
+    await new Promise(resolve => setTimeout(resolve, 400));
+    assert.deepEqual(await evaluate(() => JSON.parse(localStorage.getItem('pokedex-ultimate.team.v1')).map(p => p.id)), original);
+    await screenshot('team-order.png');
+    await cdp('Page.reload', { ignoreCache: true });
+    await waitFor(() => document.querySelectorAll('app-tab3 app-pokemon-card').length === 6, 'equipo después de reordenar');
+    assert.deepEqual(await evaluate(() => JSON.parse(localStorage.getItem('pokedex-ultimate.team.v1')).map(p => p.id)), original);
+  });
   await check('Persistencia después de recargar y eliminación individual', async () => {
     await cdp('Page.reload', { ignoreCache: true });
     await waitFor(() => document.querySelectorAll('app-tab3 app-pokemon-card').length === 6, 'equipo restaurado al recargar');

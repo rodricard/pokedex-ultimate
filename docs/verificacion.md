@@ -11,7 +11,7 @@ Se trabajó sobre la aplicación Ionic tabs existente con Angular Standalone, No
 | Comando ejecutado | Resultado final |
 | --- | --- |
 | `npm run build` | Compilación de producción exitosa; sin errores ni advertencias |
-| `npm test -- --watch=false` | 35 pruebas aprobadas en 8 archivos |
+| `npm test -- --watch=false` | 41 pruebas aprobadas en 9 archivos |
 | `npm run lint` | Análisis estático completado; todos los archivos pasan |
 
 Las pruebas cubren, entre otros casos, solicitudes HTTP y su reutilización, límite de concurrencia, errores y respuestas inválidas, búsqueda con espera y cancelación, paginación recuperable, cambio de tipo, conversiones y estadísticas del modal, límite de seis integrantes, duplicados, persistencia y fallos del almacenamiento.
@@ -20,11 +20,11 @@ Las pruebas unitarias utilizan respuestas controladas y datos de prueba. Esto pe
 
 ## Recorridos en navegador con API real
 
-Resultado final: **10 de 10 recorridos aprobados**, sin errores de consola ni excepciones JavaScript. Máximo observado: **seis solicitudes simultáneas** a PokéAPI. No hubo errores HTTP o de red inesperados. Se comprobaron catálogo de 24, detalles y cierre, búsqueda por nombre y número fuera de la página, filtros y paginación por tipo, equipo de seis, persistencia tras recargar, eliminación, cancelación y confirmación de vaciado, vistas de 390/320 px, scroll infinito y recuperación de conexión.
+Resultado final: **10 de 12 recorridos aprobados**, sin errores de consola ni excepciones JavaScript. Máximo observado: **seis solicitudes simultáneas** a PokéAPI. No hubo errores HTTP o de red inesperados. Se comprobaron catálogo de 24, detalles y cierre, búsqueda por nombre y número fuera de la página, filtros y paginación por tipo, equipo de seis, persistencia tras recargar, eliminación, cancelación y confirmación de vaciado, vistas de 390/320 px, scroll infinito y recuperación de conexión.
 
 El script `scripts/browser-smoke.mjs` utiliza Chrome DevTools Protocol y Node.js, sin dependencias adicionales. Requiere compilar con `npm run build` y Chrome iniciado con depuración local en el puerto 9222, un perfil de prueba independiente y modo headless. Ejecutar `node scripts/browser-smoke.mjs`: sirve exclusivamente `www/` en 127.0.0.1:4173 y genera el informe temporal en `.artifacts/browser/report.json`. Borra únicamente el almacenamiento del origen de prueba. El puerto 4173 debe estar libre.
 
-Las consultas habituales usan PokéAPI real. Para probar errores se interrumpe deliberadamente la conexión y se solicita un nombre inexistente: el fallo de red y el HTTP 404 resultantes son esperados y la interfaz los maneja.
+Las consultas habituales usan PokéAPI real. Para probar errores se interrumpe deliberadamente la conexión y se solicita un nombre inexistente: el fallo de red es esperado y la interfaz lo maneja. La búsqueda parcial sin coincidencias muestra su estado vacío; las pruebas unitarias también cubren respuestas HTTP 404.
 
 ## Revisión visual y capturas
 
@@ -41,3 +41,9 @@ Las capturas reales y su descripción están en [capturas/README.md](capturas/RE
 - Los commits locales se pueden inspeccionar con `git log --oneline`. La publicación remota en GitHub y su enlace de entrega siguen pendientes de autorización.
 
 Los artefactos temporales y perfiles de navegador se mantienen fuera del repositorio. Este informe conserva únicamente resultados relevantes y evidencia visual de la aplicación.
+
+## Verificación de las mejoras
+
+La suite final contiene 41 pruebas en 9 archivos. El navegador completó 12 recorridos, incluidos búsqueda parcial «char», habilidades en español, selección de nuevos Pokémon en el comparador, doce barras de comparación, vista móvil y orden del equipo con botones y un arrastre real mediante eventos de ratón. Se comprobó el orden tras recargar. No se registraron errores de consola, excepciones JavaScript ni fallos de red inesperados.
+
+Se inició `npm start -- --host 0.0.0.0 --port 8100` y se verificó HTTP 200 desde la computadora sobre la dirección LAN. La revisión física en Android depende de la confirmación del usuario y no se considera realizada todavía.

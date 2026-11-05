@@ -119,3 +119,13 @@ El cumplimiento final y la calificación corresponden al profesor. La existencia
 - **Dispositivo Android:** necesita su propia configuración y validación. No debe afirmarse que existe un APK verificado cuando solo se comprobó la aplicación web.
 
 Los resultados realmente ejecutados se mantienen en [README.md](../README.md).
+
+## Búsqueda parcial, orden y comparación
+
+La búsqueda por nombre obtiene un índice de nombres y URLs de PokéAPI y filtra por fragmento. Ese índice no contiene los detalles de cada Pokémon: se consultan solo las coincidencias visibles, de a 24 y con concurrencia limitada. Un número continúa consultando el endpoint de detalle directamente.
+
+El orden se controla en TeamService.reorder: valida los índices, mueve un integrante y escribe localStorage antes de actualizar el signal. La página escucha ionReorderEnd y completa el gesto dejando a Angular representar el nuevo orden. Las flechas permiten la misma operación sin arrastrar.
+
+El comparador usa forkJoin para recibir ambos Pokémon, verifica que sus IDs sean distintos y presenta estadísticas identificadas por nombre. Los totales se calculan sumando las seis estadísticas; no son un pronóstico de combate.
+
+Las habilidades consultan /ability/{name}: se selecciona un nombre español y la última entrada española de descripción disponible en la respuesta. Si solo hay inglés se indica explícitamente. Una falla permite reintentar sin perder el resto de la ficha.
