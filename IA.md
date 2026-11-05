@@ -91,7 +91,7 @@ El usuario confirmó la carga correcta de la versión web en su Android. No se a
 
 | Fecha | Persona | Dispositivo / navegador | Caso revisado | Resultado / evidencia |
 | --- | --- | --- | --- | --- |
-| Pendiente | — | — | — | — |
+| 5 de noviembre de 2026 | Usuario del proyecto | Android; modelo y navegador no especificados | Carga de la versión web por la red local | Confirmó: «Sí, carga correctamente» |
 
 ## Responsabilidad académica
 
