@@ -83,7 +83,8 @@ Verificaciones ejecutadas por Codex el **5 de noviembre de 2026**. Este registro
 | Consultas a PokéAPI real | Aprobadas; máximo observado de seis solicitudes simultáneas |
 | Navegación e interacciones en navegador | 12 recorridos aprobados; sin errores de consola ni excepciones JavaScript |
 | Revisión visual móvil y escritorio | Catálogo y detalles revisados; vistas móviles de 390 y 320 px sin desborde horizontal observado |
-| Android físico / APK | No verificado; no hay una plataforma Android configurada en este proyecto |
+| Android físico (versión web) | El usuario confirmó que carga correctamente en su teléfono el 5 de noviembre de 2026; recorridos completos pendientes |
+| APK | No generado; plataforma nativa Android no configurada |
 
 Capacitor está presente en las dependencias, pero eso no equivale a tener una aplicación Android compilada. No se incluyen instrucciones de generación de APK porque ese flujo aún no está configurado y verificado.
 
@@ -166,4 +167,4 @@ No se creó un repositorio remoto ni se ejecutó `git push` durante esta prepara
 
 ## Probar desde un teléfono Android
 
-No requiere Android Studio para la versión web. La guía [Prueba en Android por Wi-Fi](docs/prueba-android.md) explica cómo abrir el servidor local y qué casos comprobar. La prueba en teléfono físico permanece pendiente de confirmación; no se generó un APK.
+No requiere Android Studio para la versión web. La guía [Prueba en Android por Wi-Fi](docs/prueba-android.md) explica cómo abrir el servidor local y qué casos comprobar. El usuario confirmó que la versión web carga correctamente en su teléfono. Falta registrar los recorridos completos y el modelo/navegador; no se generó un APK.

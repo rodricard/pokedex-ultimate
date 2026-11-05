@@ -87,7 +87,7 @@ Se consultaron las referencias oficiales enlazadas en el README: PokéAPI, confi
 
 ## Revisión y pruebas humanas
 
-No se afirma que el estudiante haya ejecutado pruebas, validado un APK o aprobado la interfaz. Registrar aquí evidencias reales antes de entregar:
+El usuario confirmó la carga correcta de la versión web en su Android. No se atribuye a esa respuesta una validación de todos los recorridos, un APK ni una aprobación general de la interfaz.
 
 | Fecha | Persona | Dispositivo / navegador | Caso revisado | Resultado / evidencia |
 | --- | --- | --- | --- | --- |
@@ -103,4 +103,4 @@ El usuario autorizó todas las mejoras propuestas con el mensaje: «si hazlo tod
 
 Codex implementó búsqueda parcial con índice de nombres, orden del equipo persistido mediante ion-reorder y botones, traducción del tipo especial shadow y descripciones de habilidades de PokéAPI, y un comparador de dos Pokémon con seis estadísticas y totales calculados. Se modificaron servicios, catálogo, detalles, equipo y componentes compartidos; se añadieron `pokemon-compare/`, `ability-info.component.ts` y pruebas en `services/improvements.spec.ts`. Se ampliaron los recorridos de navegador y las capturas.
 
-Se preparó el servidor web de la red local para una prueba en el Android del usuario. Verificar HTTP desde la computadora no demuestra que el teléfono haya completado los recorridos; queda pendiente de su confirmación. No se instaló Android Studio ni se generó un APK.
+Se preparó el servidor web de la red local para una prueba en el Android del usuario. El usuario confirmó posteriormente que la aplicación carga correctamente en el teléfono. Sigue pendiente registrar cada recorrido funcional en ese dispositivo. No se instaló Android Studio ni se generó un APK.

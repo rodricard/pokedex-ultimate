@@ -20,7 +20,7 @@ Las pruebas unitarias utilizan respuestas controladas y datos de prueba. Esto pe
 
 ## Recorridos en navegador con API real
 
-Resultado final: **10 de 12 recorridos aprobados**, sin errores de consola ni excepciones JavaScript. Máximo observado: **seis solicitudes simultáneas** a PokéAPI. No hubo errores HTTP o de red inesperados. Se comprobaron catálogo de 24, detalles y cierre, búsqueda por nombre y número fuera de la página, filtros y paginación por tipo, equipo de seis, persistencia tras recargar, eliminación, cancelación y confirmación de vaciado, vistas de 390/320 px, scroll infinito y recuperación de conexión.
+Resultado final: **12 de 12 recorridos aprobados**, sin errores de consola ni excepciones JavaScript. Máximo observado: **seis solicitudes simultáneas** a PokéAPI. No hubo errores HTTP o de red inesperados. Se comprobaron catálogo de 24, detalles y cierre, búsqueda por nombre y número fuera de la página, filtros y paginación por tipo, equipo de seis, persistencia tras recargar, eliminación, cancelación y confirmación de vaciado, vistas de 390/320 px, scroll infinito y recuperación de conexión.
 
 El script `scripts/browser-smoke.mjs` utiliza Chrome DevTools Protocol y Node.js, sin dependencias adicionales. Requiere compilar con `npm run build` y Chrome iniciado con depuración local en el puerto 9222, un perfil de prueba independiente y modo headless. Ejecutar `node scripts/browser-smoke.mjs`: sirve exclusivamente `www/` en 127.0.0.1:4173 y genera el informe temporal en `.artifacts/browser/report.json`. Borra únicamente el almacenamiento del origen de prueba. El puerto 4173 debe estar libre.
 
@@ -46,4 +46,4 @@ Los artefactos temporales y perfiles de navegador se mantienen fuera del reposit
 
 La suite final contiene 41 pruebas en 9 archivos. El navegador completó 12 recorridos, incluidos búsqueda parcial «char», habilidades en español, selección de nuevos Pokémon en el comparador, doce barras de comparación, vista móvil y orden del equipo con botones y un arrastre real mediante eventos de ratón. Se comprobó el orden tras recargar. No se registraron errores de consola, excepciones JavaScript ni fallos de red inesperados.
 
-Se inició `npm start -- --host 0.0.0.0 --port 8100` y se verificó HTTP 200 desde la computadora sobre la dirección LAN. La revisión física en Android depende de la confirmación del usuario y no se considera realizada todavía.
+Se inició `npm start -- --host 0.0.0.0 --port 8100` y se verificó HTTP 200 desde la computadora sobre la dirección LAN. El usuario confirmó el 5 de noviembre de 2026 que la aplicación carga correctamente en su Android. La confirmación corresponde a la versión web; faltan los resultados individuales del resto de los recorridos y no se verificó un APK.

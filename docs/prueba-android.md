@@ -26,4 +26,4 @@ El equipo pertenece al origen del navegador: `localhost:8100`, la IP local y el 
 
 ## Resultado
 
-Servidor accesible desde la computadora: verificado. Pruebas físicas desde el teléfono: pendientes de confirmación del usuario. Registrar navegador, modelo del teléfono, resultado y problemas reales en IA.md.
+Servidor accesible desde la computadora: verificado. El 5 de noviembre de 2026, el usuario confirmó desde su Android: «Sí, carga correctamente». Esto confirma la carga de la versión web en el teléfono; no certifica cada caso de la lista ni una instalación nativa. Modelo y navegador no especificados; registrar las comprobaciones adicionales en IA.md.
