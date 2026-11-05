@@ -1,0 +1,283 @@
+/** Prueba de navegador real mediante Chrome DevTools Protocol, sin dependencias extra.
+ * Requiere npm run build y Chrome iniciado en modo headless con --remote-debugging-port=9222.
+ * Ejecutar: node scripts/browser-smoke.mjs
+ * Sirve exclusivamente www/ en http://127.0.0.1:4173 y consulta PokéAPI real.
+ */
+import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import { readFile, mkdir, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const workspace = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const buildRoot = path.join(workspace, 'www');
+const artifactRoot = path.join(workspace, '.artifacts', 'browser');
+await mkdir(artifactRoot, { recursive: true });
+const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.woff2': 'font/woff2' };
+const server = createServer(async (request, response) => {
+  try {
+    const requestedPath = decodeURIComponent(new URL(request.url, 'http://127.0.0.1').pathname);
+    let file = path.resolve(buildRoot, '.' + requestedPath);
+    if (!file.startsWith(buildRoot + path.sep) && file !== buildRoot) throw new Error('Ruta inválida');
+    if (!path.extname(file)) file = path.join(buildRoot, 'index.html');
+    const data = await readFile(file);
+    response.writeHead(200, { 'Content-Type': mime[path.extname(file)] ?? 'application/octet-stream', 'Cache-Control': 'no-store' });
+    response.end(data);
+  } catch {
+    response.writeHead(404);
+    response.end('Not found');
+  }
+});
+await new Promise((resolve, reject) => server.listen(4173, '127.0.0.1', resolve).once('error', reject));
+
+const report = { startedAt: new Date().toISOString(), checks: [], consoleErrors: [], runtimeExceptions: [], networkFailures: [], httpErrors: [], apiRequests: [], maxParallelApiRequests: 0, screenshots: [] };
+let socket;
+try {
+  const targetResponse = await fetch('http://127.0.0.1:9222/json/new?about:blank', { method: 'PUT' });
+  const target = await targetResponse.json();
+  socket = new WebSocket(target.webSocketDebuggerUrl);
+  await new Promise((resolve, reject) => { socket.addEventListener('open', resolve, { once: true }); socket.addEventListener('error', reject, { once: true }); });
+  const waiting = new Map();
+  const activeApiRequests = new Set();
+  const requestUrls = new Map();
+  let expectedOffline = false;
+  let sequence = 0;
+  socket.addEventListener('message', ({ data }) => {
+    const message = JSON.parse(data);
+    if (message.id) {
+      const pending = waiting.get(message.id);
+      if (pending) { clearTimeout(pending.timer); waiting.delete(message.id); message.error ? pending.reject(new Error(JSON.stringify(message.error))) : pending.resolve(message.result); }
+      return;
+    }
+    if (message.method === 'Runtime.consoleAPICalled' && message.params.type === 'error') report.consoleErrors.push(message.params.args.map((arg) => arg.value ?? arg.description).join(' '));
+    if (message.method === 'Runtime.exceptionThrown') report.runtimeExceptions.push(message.params.exceptionDetails.exception?.description ?? message.params.exceptionDetails.text);
+    if (message.method === 'Network.requestWillBeSent') requestUrls.set(message.params.requestId, message.params.request.url);
+    if (message.method === 'Network.requestWillBeSent' && message.params.request.url.startsWith('https://pokeapi.co/api/v2')) {
+      activeApiRequests.add(message.params.requestId);
+      report.apiRequests.push(message.params.request.url);
+      report.maxParallelApiRequests = Math.max(report.maxParallelApiRequests, activeApiRequests.size);
+    }
+    if (message.method === 'Network.loadingFinished' || message.method === 'Network.loadingFailed') activeApiRequests.delete(message.params.requestId);
+    if (message.method === 'Network.loadingFailed' && !message.params.canceled) report.networkFailures.push({ error: message.params.errorText, type: message.params.type, url: requestUrls.get(message.params.requestId), expected: expectedOffline });
+    if (message.method === 'Network.responseReceived' && message.params.response.status >= 400) report.httpErrors.push({ status: message.params.response.status, url: message.params.response.url, expected: message.params.response.url.includes('pokemon-inexistente-xyz') });
+  });
+  const cdp = (method, params = {}) => new Promise((resolve, reject) => {
+    const id = ++sequence;
+    const timer = setTimeout(() => { waiting.delete(id); reject(new Error(`CDP timeout: ${method}`)); }, 20000);
+    waiting.set(id, { resolve, reject, timer });
+    socket.send(JSON.stringify({ id, method, params }));
+  });
+  const evaluate = async (fn, ...args) => {
+    const result = await cdp('Runtime.evaluate', { expression: `(${fn.toString()})(...${JSON.stringify(args)})`, returnByValue: true, awaitPromise: true });
+    if (result.exceptionDetails) throw new Error(result.exceptionDetails.exception?.description ?? result.exceptionDetails.text);
+    return result.result.value;
+  };
+  const waitFor = async (fn, label, timeoutMs = 45000) => {
+    const started = Date.now();
+    while (Date.now() - started < timeoutMs) {
+      if (await evaluate(fn)) return;
+      await new Promise((resolve) => setTimeout(resolve, 150));
+    }
+    throw new Error(`No se cumplió: ${label}. URL y texto: ${await evaluate(() => location.href + '\n' + document.body.innerText.slice(-1800))}`);
+  };
+  const click = async (selector) => {
+    if (selector.startsWith('ion-modal ')) {
+      await waitFor(() => document.querySelector('ion-modal')?.presented === true, 'modal presentado');
+      await new Promise((resolve) => setTimeout(resolve, 350));
+    }
+    return evaluate((query) => {
+    const element = document.querySelector(query);
+    if (!element) throw new Error(`No existe ${query}`);
+    if (element.disabled) throw new Error(`Botón deshabilitado: ${query}`);
+    element.click();
+    }, selector);
+  };
+  const teamCount = () => evaluate(() => JSON.parse(localStorage.getItem('pokedex-ultimate.team.v1') ?? '[]').length);
+  const search = async (query) => {
+    await evaluate((value) => {
+      const searchbar = document.querySelector('app-tab1 ion-searchbar');
+      searchbar.value = value;
+      const input = searchbar.querySelector('input') ?? searchbar.shadowRoot?.querySelector('input');
+      if (input) { input.value = value; input.dispatchEvent(new Event('input', { bubbles: true, composed: true })); }
+      else searchbar.dispatchEvent(new CustomEvent('ionInput', { detail: { value }, bubbles: true }));
+    }, query);
+  };
+  const screenshot = async (name) => {
+    await evaluate(async () => { for (const toast of document.querySelectorAll('ion-toast')) await toast.dismiss(); });
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    await evaluate(async () => {
+      await Promise.all([...document.images].filter((image) => image.getBoundingClientRect().top < innerHeight).map((image) => image.complete ? Promise.resolve() : new Promise((resolve) => { image.onload = resolve; image.onerror = resolve; setTimeout(resolve, 4000); })));
+    });
+    const result = await cdp('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false });
+    await writeFile(path.join(artifactRoot, name), Buffer.from(result.data, 'base64'));
+    report.screenshots.push(name);
+  };
+  const check = async (name, fn) => {
+    const started = Date.now();
+    try { await fn(); report.checks.push({ name, ok: true, durationMs: Date.now() - started }); console.log(`PASS ${name}`); }
+    catch (error) { report.checks.push({ name, ok: false, error: error.message }); throw error; }
+  };
+  await cdp('Runtime.enable');
+  await cdp('Page.enable');
+  await cdp('Network.enable');
+  await cdp('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1100, deviceScaleFactor: 1, mobile: false });
+  await cdp('Storage.clearDataForOrigin', { origin: 'http://127.0.0.1:4173', storageTypes: 'local_storage' });
+  await cdp('Page.navigate', { url: 'http://127.0.0.1:4173/tabs/tab1' });
+  await waitFor(() => Boolean(document.querySelector('app-tab1 ion-searchbar')), 'inicio aplicación');
+
+  await check('Catálogo real: 24 Pokémon, datos e imágenes', async () => {
+    await waitFor(() => document.querySelectorAll('app-tab1 app-pokemon-card').length >= 24, '24 Pokémon reales');
+    assert.equal(await evaluate(() => document.querySelectorAll('app-tab1 app-pokemon-card').length), 24);
+    assert.match(await evaluate(() => document.querySelector('app-tab1 app-pokemon-card').textContent), /bulbasaur/i);
+    assert.equal(await evaluate(() => document.querySelectorAll('ion-tab-bar ion-tab-button').length), 3);
+    await screenshot('catalog-desktop.png');
+  });
+
+  await check('Detalles: seis estadísticas, altura, peso y cierre', async () => {
+    await click('app-tab1 app-pokemon-card .card-main');
+    await waitFor(() => document.querySelectorAll('ion-modal ion-progress-bar').length === 6, 'modal con seis estadísticas');
+    const text = await evaluate(() => document.querySelector('ion-modal').textContent);
+    assert.match(text, /Bulbasaur/i);
+    assert.match(text, /0[.,]7/);
+    assert.match(text, /6[.,]9/);
+    await screenshot('detail-desktop.png');
+    await click('ion-modal ion-buttons ion-button');
+    await waitFor(() => !document.querySelector('ion-modal'), 'modal cerrado');
+  });
+
+  await check('Búsqueda remota por nombre y número fuera de los cargados', async () => {
+    await search('pikachu');
+    await waitFor(() => document.querySelectorAll('app-tab1 app-pokemon-card').length === 1 && /pikachu/i.test(document.querySelector('app-tab1 app-pokemon-card').textContent), 'pikachu por nombre');
+    await search('150');
+    await waitFor(() => document.querySelectorAll('app-tab1 app-pokemon-card').length === 1 && /mewtwo/i.test(document.querySelector('app-tab1 app-pokemon-card').textContent), 'Mewtwo por número150');
+    await click('app-tab1 app-pokemon-card .team-button');
+    assert.equal(await teamCount(), 1);
+    await search('pokemon-inexistente-xyz');
+    await waitFor(() => document.querySelector('app-tab1 .empty-state')?.textContent.includes('No encontramos'), 'búsqueda sin resultado');
+    await search('');
+    await waitFor(() => document.querySelectorAll('app-tab1 app-pokemon-card').length === 24, 'catálogo restaurado');
+  });
+
+  await check('Tipos reales: filtro, paginación, detalles y agregar al equipo', async () => {
+    await click('ion-tab-button[tab="tab2"]');
+    await waitFor(() => document.querySelectorAll('app-tab2 .type-option').length >= 18, 'tipos API');
+    await evaluate(() => [...document.querySelectorAll('app-tab2 .type-option')].find((chip) => chip.textContent.trim() === 'Fuego').click());
+    await waitFor(() => document.querySelectorAll('app-tab2 app-pokemon-card').length === 24, '24 Pokémon fuego');
+    assert.equal(await evaluate(() => document.querySelector('app-tab2 .type-option.selected')?.getAttribute('aria-pressed')), 'true');
+    await screenshot('types-desktop.png');
+    await click('app-tab2 app-pokemon-card .team-button');
+    assert.equal(await teamCount(), 2);
+    await click('app-tab2 app-pokemon-card .card-main');
+    await waitFor(() => document.querySelectorAll('ion-modal ion-progress-bar').length === 6, 'detalles desde tipos');
+    await click('ion-modal ion-buttons ion-button');
+    await waitFor(() => !document.querySelector('ion-modal'), 'cerrar detalles tipo');
+    await click('app-tab2 .load-more ion-button');
+    await waitFor(() => document.querySelectorAll('app-tab2 app-pokemon-card').length === 48, 'paginación tipos48');
+  });
+
+  await check('Equipo: máximo seis, indicador y nuevas incorporaciones deshabilitadas', async () => {
+    await click('ion-tab-button[tab="tab1"]');
+    await waitFor(() => location.pathname.endsWith('/tab1'), 'volver catálogo');
+    for (let index = 0; index < 4; index++) {
+      await evaluate(() => [...document.querySelectorAll('app-tab1 .team-button')].find((button) => (button.getAttribute('aria-label') ?? button.shadowRoot?.querySelector('button')?.getAttribute('aria-label'))?.startsWith('Agregar')).click());
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    }
+    assert.equal(await teamCount(), 6);
+    assert.equal(await evaluate(() => [...document.querySelectorAll('app-tab1 .team-button')].filter((button) => (button.getAttribute('aria-label') ?? button.shadowRoot?.querySelector('button')?.getAttribute('aria-label'))?.startsWith('Agregar')).every((button) => button.disabled)), true);
+    await click('ion-tab-button[tab="tab3"]');
+    await waitFor(() => document.querySelectorAll('app-tab3 app-pokemon-card').length === 6, 'equipo6');
+    assert.match(await evaluate(() => document.querySelector('app-tab3 .team-counter').textContent), /Equipo completo/);
+    assert.ok(await evaluate(() => document.querySelectorAll('app-tab3 .composition-badges ion-badge').length) > 0);
+    await screenshot('team-desktop.png');
+  });
+
+  await check('Persistencia después de recargar y eliminación individual', async () => {
+    await cdp('Page.reload', { ignoreCache: true });
+    await waitFor(() => document.querySelectorAll('app-tab3 app-pokemon-card').length === 6, 'equipo restaurado al recargar');
+    await click('app-tab3 app-pokemon-card .team-button');
+    await waitFor(() => document.querySelectorAll('app-tab3 app-pokemon-card').length === 5, 'eliminar integrante');
+    assert.equal(await teamCount(), 5);
+  });
+
+  await check('Vaciar equipo exige confirmación y permite cancelar', async () => {
+    await click('app-tab3 .team-heading ion-button');
+    await waitFor(() => document.querySelector('ion-alert')?.presented === true, 'confirmación vaciar');
+    await new Promise((resolve) => setTimeout(resolve, 350));
+    await click('ion-alert .alert-button-role-cancel');
+    await waitFor(() => !document.querySelector('ion-alert'), 'cancelación cierra alerta');
+    assert.equal(await teamCount(), 5);
+    await click('app-tab3 .team-heading ion-button');
+    await waitFor(() => document.querySelector('ion-alert')?.presented === true && Boolean(document.querySelector('ion-alert .alert-button-role-destructive')), 'botón destructivo');
+    await new Promise((resolve) => setTimeout(resolve, 350));
+    await click('ion-alert .alert-button-role-destructive');
+    await waitFor(() => document.querySelector('app-tab3 .team-empty')?.textContent.includes('Todavía no tenés'), 'equipo vacío');
+    assert.equal(await teamCount(), 0);
+    await click('app-tab3 .team-empty ion-button');
+    await waitFor(() => location.pathname.endsWith('/tab1'), 'Explorar Pokémon navega');
+  });
+
+  await check('Diseño móvil: ancho390 y320, modal sin desborde', async () => {
+    await cdp('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+    await waitFor(() => document.querySelectorAll('app-tab1 app-pokemon-card').length >= 24, 'catálogo móvil');
+    await evaluate(async () => document.querySelector('app-tab1 ion-content').scrollToTop(0));
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    const overflow = await evaluate(async () => {
+      const content = await document.querySelector('app-tab1 ion-content').getScrollElement();
+      return { window: innerWidth, document: document.documentElement.scrollWidth, content: content.scrollWidth, client: content.clientWidth };
+    });
+    assert.ok(overflow.document <= overflow.window && overflow.content <= overflow.client + 1, JSON.stringify(overflow));
+    await screenshot('catalog-mobile.png');
+    await evaluate(async () => document.querySelector('app-tab1 ion-content').scrollToPoint(0, 400, 0));
+    await screenshot('catalog-mobile-cards.png');
+    await click('app-tab1 app-pokemon-card .card-main');
+    await waitFor(() => document.querySelectorAll('ion-modal ion-progress-bar').length === 6, 'modal móvil');
+    await screenshot('detail-mobile.png');
+    await evaluate(async () => document.querySelector('ion-modal ion-content').scrollToBottom(0));
+    await screenshot('detail-mobile-stats.png');
+    await click('ion-modal ion-buttons ion-button');
+    await waitFor(() => !document.querySelector('ion-modal'), 'cerrar modal móvil');
+    await cdp('Emulation.setDeviceMetricsOverride', { width: 320, height: 740, deviceScaleFactor: 1, mobile: true });
+    await evaluate(async () => document.querySelector('app-tab1 ion-content').scrollToTop(0));
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    assert.ok(await evaluate(async () => {
+      const content = await document.querySelector('app-tab1 ion-content').getScrollElement();
+      return document.documentElement.scrollWidth <= innerWidth && content.scrollWidth <= content.clientWidth + 1;
+    }));
+    await screenshot('catalog-mobile-320.png');
+  });
+
+  await check('Scroll infinito carga la siguiente página', async () => {
+    await evaluate(async () => document.querySelector('app-tab1 ion-content').scrollToBottom(0));
+    await waitFor(() => document.querySelectorAll('app-tab1 app-pokemon-card').length >= 48, 'scroll48');
+  });
+
+  await check('Fallo de conexión visible y reintento después de reconectar', async () => {
+    expectedOffline = true;
+    await cdp('Network.setCacheDisabled', { cacheDisabled: true });
+    await cdp('Network.emulateNetworkConditions', { offline: true, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
+    await search('999');
+    await waitFor(() => document.querySelector('app-tab1 .error-state')?.textContent.includes('No pudimos buscar'), 'mensaje sin conexión');
+    await cdp('Network.emulateNetworkConditions', { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
+    expectedOffline = false;
+    await click('app-tab1 .error-state ion-button');
+    await waitFor(() => document.querySelectorAll('app-tab1 app-pokemon-card').length === 1 && /gimmighoul/i.test(document.querySelector('app-tab1 app-pokemon-card').textContent), 'reintento exitoso');
+    await search('');
+  });
+
+  assert.equal(report.runtimeExceptions.length, 0, `Excepciones JS: ${report.runtimeExceptions.join('\n')}`);
+  assert.equal(report.consoleErrors.length, 0, `Errores consola: ${report.consoleErrors.join('\n')}`);
+  assert.equal(report.httpErrors.filter((error) => !error.expected).length, 0, 'HTTP inesperado');
+  assert.equal(report.networkFailures.filter((error) => !error.expected).length, 0, 'Fallos de red inesperados');
+  report.ok = true;
+} catch (error) {
+  report.ok = false;
+  report.failure = error.stack ?? String(error);
+  console.error(report.failure);
+  process.exitCode = 1;
+} finally {
+  report.finishedAt = new Date().toISOString();
+  await writeFile(path.join(artifactRoot, 'report.json'), JSON.stringify(report, null, 2));
+  socket?.close();
+  await new Promise((resolve) => server.close(resolve));
+  console.log(`Informe: ${path.join(artifactRoot, 'report.json')}`);
+}

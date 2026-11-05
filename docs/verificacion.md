@@ -1,0 +1,43 @@
+# Verificación de Pokédex Ultimate
+
+**Fecha del registro:** 5 de noviembre de 2026. **Responsable de la ejecución:** Codex de OpenAI. Las comprobaciones descritas aquí no se atribuyen al estudiante.
+
+## Entorno
+
+Se trabajó sobre la aplicación Ionic tabs existente con Angular Standalone, Node.js 24.20.0, npm 11.19.0, Angular 22.1.7, Ionic Angular 9.0.7, Ionic CLI 7.2.1 y TypeScript 6.0.3. Los recorridos de interfaz se ejecutaron en Chrome contra la aplicación servida localmente.
+
+## Controles automatizados
+
+| Comando ejecutado | Resultado final |
+| --- | --- |
+| `npm run build` | Compilación de producción exitosa; sin errores ni advertencias |
+| `npm test -- --watch=false` | 35 pruebas aprobadas en 8 archivos |
+| `npm run lint` | Análisis estático completado; todos los archivos pasan |
+
+Las pruebas cubren, entre otros casos, solicitudes HTTP y su reutilización, límite de concurrencia, errores y respuestas inválidas, búsqueda con espera y cancelación, paginación recuperable, cambio de tipo, conversiones y estadísticas del modal, límite de seis integrantes, duplicados, persistencia y fallos del almacenamiento.
+
+Las pruebas unitarias utilizan respuestas controladas y datos de prueba. Esto permite reproducir errores y condiciones concretas; no demuestra por sí solo el estado de la API pública.
+
+## Recorridos en navegador con API real
+
+Resultado final: **10 de 10 recorridos aprobados**, sin errores de consola ni excepciones JavaScript. Máximo observado: **seis solicitudes simultáneas** a PokéAPI. No hubo errores HTTP o de red inesperados. Se comprobaron catálogo de 24, detalles y cierre, búsqueda por nombre y número fuera de la página, filtros y paginación por tipo, equipo de seis, persistencia tras recargar, eliminación, cancelación y confirmación de vaciado, vistas de 390/320 px, scroll infinito y recuperación de conexión.
+
+El script `scripts/browser-smoke.mjs` utiliza Chrome DevTools Protocol y Node.js, sin dependencias adicionales. Requiere compilar con `npm run build` y Chrome iniciado con depuración local en el puerto 9222, un perfil de prueba independiente y modo headless. Ejecutar `node scripts/browser-smoke.mjs`: sirve exclusivamente `www/` en 127.0.0.1:4173 y genera el informe temporal en `.artifacts/browser/report.json`. Borra únicamente el almacenamiento del origen de prueba. El puerto 4173 debe estar libre.
+
+Las consultas habituales usan PokéAPI real. Para probar errores se interrumpe deliberadamente la conexión y se solicita un nombre inexistente: el fallo de red y el HTTP 404 resultantes son esperados y la interfaz los maneja.
+
+## Revisión visual y capturas
+
+Codex revisó el catálogo y el modal en escritorio, además de vistas móviles de **390 y 320 píxeles de ancho**. No se observó desborde horizontal en esas vistas. Se comprobaron proporciones de imágenes, distribución de tarjetas, navegación inferior y legibilidad del modal.
+
+Las capturas reales y su descripción están en [capturas/README.md](capturas/README.md). Una captura registra una pantalla en un momento concreto; no reemplaza los recorridos interactivos ni constituye una prueba en Android físico.
+
+## Alcance y pendientes
+
+- El resultado de build corresponde a la aplicación web. No se compiló un APK ni se validó una instalación en Android físico.
+- Los recorridos comprueban los casos descritos, no todas las combinaciones de Pokémon, dispositivos o condiciones de red.
+- El equipo se conserva en el mismo navegador y origen mediante `localStorage`; borrar los datos del sitio o cambiar de origen modifica ese contexto de persistencia.
+- El estudiante debe revisar la interfaz, completar integrantes y registrar solamente las modificaciones o pruebas humanas que efectivamente realice.
+- Los commits locales se pueden inspeccionar con `git log --oneline`. La publicación remota en GitHub y su enlace de entrega siguen pendientes de autorización.
+
+Los artefactos temporales y perfiles de navegador se mantienen fuera del repositorio. Este informe conserva únicamente resultados relevantes y evidencia visual de la aplicación.

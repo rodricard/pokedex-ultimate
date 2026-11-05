@@ -1,0 +1,98 @@
+# Registro de uso de inteligencia artificial
+
+## Contexto
+
+**Proyecto:** Pokédex Ultimate. **Materia:** Programación. **Institución:** Universidad del Norte, Paraguay. **Integrante registrado:** Rodrigo Cardozo. **Fecha de entrega:** 2 de diciembre de 2026.
+
+Este documento permite distinguir el código asistido por IA, las comprobaciones ejecutadas por la herramienta y el trabajo humano efectivamente realizado. El estudiante debe revisar y comprender el código antes de defenderlo.
+
+## Herramientas utilizadas
+
+- **ChatGPT de OpenAI:** herramienta declarada en la consigna del proyecto para planificación y formulación de instrucciones. Esta sesión recibió el prompt maestro ya preparado; no permite certificar el proceso previo de redacción ni otras conversaciones.
+- **Codex de OpenAI:** inspección del repositorio, implementación y organización del código, asistencia en comprobaciones y elaboración de la documentación dentro del proyecto.
+
+## Objetivo del uso
+
+- Planificar las etapas del proyecto y relacionarlas con los requisitos académicos.
+- Generar y organizar código TypeScript, HTML y SCSS.
+- Implementar componentes Ionic y navegación Angular.
+- Integrar las respuestas JSON de PokéAPI mediante HttpClient.
+- Implementar reglas de equipo y persistencia con `localStorage`.
+- Detectar y corregir errores mediante compilación, pruebas y análisis estático disponibles.
+- Preparar documentación técnica y una guía para explicar la arquitectura.
+
+## Prompts principales
+
+El [prompt maestro completo](docs/prompts/prompt-maestro.md) reproduce el archivo recibido del usuario, sin resumir sus requisitos. Solicitó una aplicación Ionic + Angular Standalone llamada Pokédex Ultimate, tres pestañas, API real, equipo persistente, documentación académica y validaciones verificables.
+
+Durante esta implementación, Codex dividió el trabajo en instrucciones internas de colaboración. Los siguientes puntos resumen esos encargos; **no son nuevas solicitudes del usuario ni transcripciones literales de sus mensajes**:
+
+1. Crear interfaces, servicios de PokéAPI y equipo, environments y pruebas de reglas, persistencia y consultas.
+2. Implementar las pantallas Tipos y Mi equipo con paginación, errores, confirmación de vaciado y resumen calculado.
+3. Preparar README, registro de IA, guía de defensa y espacio para capturas, conservando el prompt original y sin inventar verificaciones.
+4. Integrar catálogo, búsqueda, tarjetas, modal, navegación y estilos; ejecutar los controles disponibles y corregir los problemas encontrados.
+
+### Prompts adicionales del estudiante
+
+Agregar aquí nuevas instrucciones relevantes conservando el texto y su fecha real:
+
+| Fecha | Herramienta | Prompt o enlace al archivo | Resultado y revisión realizada |
+| --- | --- | --- | --- |
+| Pendiente | — | — | — |
+
+## Partes asistidas por IA
+
+La implementación nueva de Pokédex fue asistida por Codex. Se partió de una aplicación Ionic tabs existente, que incluía trabajo previo de galería de fotos. Esa configuración fue inspeccionada y la galería se respaldó localmente antes de sustituir su pantalla. No se atribuye a esta sesión la creación de todo el repositorio original.
+
+| Archivos o área | Alcance de la asistencia |
+| --- | --- |
+| `src/app/models/` | Interfaces para respuestas de la API y resumen de Pokémon |
+| `src/app/services/pokemon.service.ts` | Consultas HTTP tipadas, paginación, reutilización de consultas y tratamiento de errores |
+| `src/app/services/team.service.ts` | Estado compartido, límite de seis, duplicados y persistencia local |
+| `src/environments/` y `src/main.ts` | URL base y configuración HTTP standalone |
+| `src/app/tab1/` | Catálogo, búsqueda y carga progresiva |
+| `src/app/tab2/` | Tipos desde la API y resultados por selección |
+| `src/app/tab3/` | Equipo, eliminación, confirmación de vaciado y composición por tipos |
+| `src/app/shared/` | Tarjetas reutilizables, acciones y presentación visual |
+| `src/app/pokemon-detail/` | Modal con datos y estadísticas oficiales |
+| `src/app/tabs/` y rutas | Navegación de tres pestañas con nombres e iconos propios |
+| `src/global.scss` y `src/theme/` | Identidad visual y adaptación a distintos tamaños |
+| `src/assets/pokemon-placeholder.svg` | Ilustración local de reemplazo cuando no está disponible la imagen del Pokémon |
+| `src/index.html`, `package.json`, `package-lock.json`, `ionic.config.json` y `capacitor.config.ts` | Identidad del proyecto y metadatos de la aplicación; no implican una compilación Android verificada |
+| Pruebas del proyecto | Actualización o creación de controles automatizados sobre el comportamiento |
+| `README.md`, `IA.md` y `docs/` | Documentación técnica, consigna original y guía de defensa |
+| `.gitignore` | Exclusión de archivos generados, privados y respaldos locales |
+
+Los detalles finales de ejecución y las limitaciones se registran en [docs/verificacion.md](docs/verificacion.md) y en la sección de verificación del [README](README.md). Los datos que aparecen en la aplicación proceden de PokéAPI; los datos de prueba simulados, cuando se utilizan, pertenecen únicamente a las pruebas automatizadas.
+
+## Comprobaciones realizadas con asistencia de IA
+
+El **5 de noviembre de 2026**, Codex ejecutó la compilación de producción, las pruebas unitarias y el análisis estático. La ejecución final de compilación terminó sin errores ni advertencias, las **35 pruebas de 8 archivos** pasaron y lint terminó correctamente.
+
+Codex también preparó y ejecutó recorridos de interacción en Chrome contra la aplicación local con consultas reales a PokéAPI. Las comprobaciones de desconexión y respuestas inexistentes generan fallos esperados deliberadamente para evaluar su tratamiento. Los resultados finales de esos recorridos se detallan en el informe de verificación.
+
+Las capturas incluidas en `docs/capturas/` fueron obtenidas por Codex en Chrome. Las vistas móviles corresponden a tamaños de ventana emulados; no prueban una instalación en un teléfono Android. La revisión visual de catálogo y detalles fue realizada por Codex y no se atribuye al estudiante.
+
+El script reproducible se conserva en `scripts/browser-smoke.mjs`. Los registros técnicos temporales y perfiles de navegador permanecen en `.artifacts/`, excluida de Git. La documentación compartida conserva resultados resumidos y capturas de la aplicación, sin publicar perfiles de navegador ni rutas personales de la máquina.
+
+Se consultaron las referencias oficiales enlazadas en el README: PokéAPI, configuración HTTP y compatibilidad de Angular, y `ion-infinite-scroll` de Ionic. No se afirma que esta asistencia haya sustituido las pruebas humanas o la validación Android pendientes.
+
+## Modificaciones humanas
+
+**No se registran modificaciones humanas posteriores a la implementación en esta sesión.** Esta afirmación no excluye el trabajo previo que ya existía en el repositorio. El estudiante debe completar la tabla solamente con acciones que haya realizado efectivamente.
+
+| Fecha | Autor | Archivo o funcionalidad | Cambio realizado | Motivo y verificación |
+| --- | --- | --- | --- | --- |
+| Pendiente | — | — | — | — |
+
+## Revisión y pruebas humanas
+
+No se afirma que el estudiante haya ejecutado pruebas, validado un APK o aprobado la interfaz. Registrar aquí evidencias reales antes de entregar:
+
+| Fecha | Persona | Dispositivo / navegador | Caso revisado | Resultado / evidencia |
+| --- | --- | --- | --- | --- |
+| Pendiente | — | — | — | — |
+
+## Responsabilidad académica
+
+La asistencia de IA no sustituye la comprensión del proyecto. Para la defensa, se recomienda seguir el flujo de una consulta desde la página hasta el servicio, explicar las interfaces y las conversiones de unidades, demostrar el límite de seis integrantes y distinguir la persistencia local de una base de datos remota. La [guía de defensa](docs/defensa.md) acompaña esa revisión, sin afirmar que ya se realizó.

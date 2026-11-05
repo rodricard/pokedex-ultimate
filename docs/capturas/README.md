@@ -1,0 +1,17 @@
+# Capturas reales de Pokédex Ultimate
+
+Capturadas por Codex el 5 de noviembre de 2026 en Chrome, ejecutando la compilación de producción con PokéAPI real. Las vistas móviles utilizan emulación de dimensiones; no representan una instalación Android física. No se editaron los datos ni las imágenes de la aplicación.
+
+| Archivo | Contenido |
+| --- | --- |
+| [catalog-desktop.png](catalog-desktop.png) | Catálogo a 1440 × 1100 |
+| [catalog-mobile.png](catalog-mobile.png) | Inicio del catálogo a 390 × 844 |
+| [catalog-mobile-cards.png](catalog-mobile-cards.png) | Tarjetas y navegación a 390 × 844 |
+| [catalog-mobile-320.png](catalog-mobile-320.png) | Pantalla pequeña de 320 × 740 |
+| [detail-desktop.png](detail-desktop.png) | Modal de detalles en escritorio |
+| [detail-mobile.png](detail-mobile.png) | Detalles en vista móvil |
+| [detail-mobile-stats.png](detail-mobile-stats.png) | Seis estadísticas y acción de equipo |
+| [types-desktop.png](types-desktop.png) | Tipos reales, selección Fuego y resultados |
+| [team-desktop.png](team-desktop.png) | Equipo completo y composición calculada |
+
+Antes de entregar, el estudiante puede agregar capturas propias de búsqueda, equipo vacío y error de conexión, además de una prueba en su teléfono. Si cambia la interfaz, actualizar estas evidencias y registrar las pruebas humanas reales en IA.md.
