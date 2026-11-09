@@ -3,13 +3,14 @@ import { IonBadge, IonButton, IonCard, IonIcon } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import { addOutline, checkmarkOutline, removeOutline, arrowForwardOutline } from 'ionicons/icons';
 import { PokemonSummary } from '../models/pokemon.model';
+import { FavoriteButtonComponent } from './favorite-button.component';
 import { TeamService } from '../services/team.service';
 import { PokemonActionsService } from './pokemon-actions.service';
 import { dexNumber, displayName, typeColor, typeLabel, typeTint } from './type-theme';
 
 @Component({
   selector: 'app-pokemon-card', standalone: true,
-  imports: [IonBadge, IonButton, IonCard, IonIcon],
+  imports: [FavoriteButtonComponent, IonBadge, IonButton, IonCard, IonIcon],
   templateUrl: './pokemon-card.component.html', styleUrl: './pokemon-card.component.scss',
 })
 export class PokemonCardComponent {

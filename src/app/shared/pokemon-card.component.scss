@@ -13,5 +13,6 @@ ion-badge { padding: 5px 9px; border-radius: 7px; font-weight: 600; font-size: 1
 .card-footer { display: flex; justify-content: space-between; align-items: center; padding: 0 10px 10px; }
 ion-button { margin: 0; --border-radius: 10px; font-size: 12px; min-height: 44px; }
 .team-button { min-width: 44px; --padding-start: 10px; --padding-end: 10px; }
+app-favorite-button { position: absolute; right: 6px; top: 42px; z-index: 2; }
 @media (hover: hover) { .pokemon-card:hover { transform: translateY(-3px); box-shadow: 0 12px 25px #26344d0c; } .card-main:hover img { transform: scale(1.05); } }
 @media (max-width: 380px) { .card-main { padding: 12px; } .artwork { height: 120px; } .artwork img { width: 120px; height: 120px; } h3 { font-size: 17px; } .in-team { font-size: 9px; } }

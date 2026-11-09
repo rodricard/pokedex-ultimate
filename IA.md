@@ -116,3 +116,11 @@ Tras crear AGENTS.md a pedido del usuario, Codex retomó las mejoras pendientes 
 Se completaron filtros combinados de tipo/generación/búsqueda, cadenas de evolución navegables con condiciones, afinidades defensivas y hasta 20 copias de equipos con nombre. Se conservaron la clave y los datos del equipo actual, las tres pestañas y los componentes existentes. El combate contra bot permanece pendiente por indicación del usuario.
 
 Verificación de esta ampliación: compilación de producción correcta, lint aprobado, 64 pruebas en 12 archivos y 16 recorridos de Chrome con PokéAPI real, sin errores de consola, excepciones JavaScript ni fallos de red inesperados. Se añadieron cuatro capturas móviles y se verificó HTTP 200 en la dirección LAN actual. Estas comprobaciones automatizadas no equivalen a una prueba humana de las funciones nuevas ni a una compilación Android nativa.
+
+## Favoritos, análisis defensivo y traslado de equipos
+
+El usuario aceptó la recomendación de implementar favoritos, análisis defensivo y exportación/importación, y compartió https://serebii.net/ como referencia. Codex consultó la portada y la ficha de Charizard y documentó ideas futuras en docs/referencias-serebii.md. La aplicación sigue usando PokéAPI; no se copió la base de datos de Serebii.
+
+Se añadieron servicios y componentes independientes, reutilizando las tarjetas, la biblioteca de equipos, el cálculo de tipos y la consulta de Pokémon existentes. Los favoritos usan una clave separada; el análisis cancela peticiones al cerrar o cambiar el equipo. Los archivos JSON contienen únicamente formato, versión, nombre e IDs; la importación obtiene los datos de PokéAPI y exige confirmar una nueva copia. No se instalaron dependencias ni se alteró la arquitectura.
+
+Verificación final: 77 pruebas unitarias en 15 archivos, 19 recorridos de Chrome, build y lint aprobados; descarga real e importación del archivo comprobadas, tres capturas móviles nuevas. Las demás opciones (ordenación, recordar filtros, tema oscuro, fichas sin conexión y contenido adicional de especies) y el combate contra bot permanecen pendientes.

@@ -146,3 +146,11 @@ Las afinidades multiplican las relaciones defensivas de ambos tipos. Dos debilid
 TeamService sigue guardando el equipo actual. TeamLibraryService guarda hasta 20 copias bajo otra clave de localStorage; cargar una copia requiere confirmación y actualiza el equipo actual. Modificar el equipo no sobrescribe sus copias. Actualizar es una acción explícita. Se validan datos restaurados, integrantes, duplicados y nombres; una escritura fallida conserva el estado anterior.
 
 Para demostrarlo: filtrar generación II y Agua, buscar «toto», abrir la cadena de Charizard y guardar/cargar dos equipos desde la tercera pestaña. El combate contra bot se analizará aparte.
+
+## Favoritos y traslado de equipos
+
+FavoritesService conserva resúmenes de hasta 200 Pokémon bajo una clave propia. La colección permite búsqueda local por nombre/número y tipo, independiente de los filtros del catálogo y del límite de seis integrantes. Las escrituras actualizan la memoria únicamente después de persistir correctamente.
+
+TeamAnalysisService reutiliza las relaciones defensivas de PokemonInsightsService. Cuenta integrantes por categoría, no suma sus multiplicadores. El componente consulta solo cuando se abre, reacciona a cambios del equipo y cancela resultados anteriores. No incluye habilidades, objetos ni teracristalización.
+
+TeamTransferService exporta JSON versionado con nombre e IDs en orden. La importación limita el archivo a 64 KB, valida formato, versión, nombre, cantidad y unicidad de IDs; obtiene detalles desde PokéAPI antes de mostrar la vista previa. No utiliza URLs ni imágenes del archivo. Confirmar guarda una copia nueva mediante TeamLibraryService; un nombre duplicado exige elegir otro. Esto permite trasladar equipos entre orígenes sin agregar cuentas o un backend.

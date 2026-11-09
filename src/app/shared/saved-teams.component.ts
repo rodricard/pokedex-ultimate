@@ -4,9 +4,10 @@ import { TeamService } from '../services/team.service';
 import { SavedTeam, TeamLibraryService } from '../services/team-library.service';
 import { PokemonActionsService } from './pokemon-actions.service';
 import { displayName } from './type-theme';
+import { ExportTeamComponent, TeamTransferComponent } from './team-transfer.component';
 
 @Component({
-  selector: 'app-saved-teams', standalone: true, imports: [IonButton, IonInput],
+  selector: 'app-saved-teams', standalone: true, imports: [ExportTeamComponent, TeamTransferComponent, IonButton, IonInput],
   template: `
     <details class="library">
       <summary>Equipos guardados <span>{{ library.teams().length }} / 20</span></summary>
@@ -27,10 +28,12 @@ import { displayName } from './type-theme';
               <ion-button class="rename-team" size="small" fill="outline" (click)="rename(saved)" [attr.aria-label]="'Renombrar equipo ' + saved.name">Renombrar</ion-button>
               <ion-button class="update-team" size="small" fill="outline" [disabled]="!team.members().length" (click)="update(saved)" [attr.aria-label]="'Actualizar equipo ' + saved.name">Actualizar</ion-button>
               <ion-button class="delete-team" size="small" fill="clear" color="danger" (click)="remove(saved)" [attr.aria-label]="'Eliminar equipo ' + saved.name">Eliminar</ion-button>
+              <app-export-team [name]="saved.name" [members]="saved.members" />
             </div>
           </li>
         } @empty { <li>Todavía no guardaste ningún equipo con nombre.</li> }
       </ul>
+      <app-team-transfer />
     </details>
   `,
   styles: [`

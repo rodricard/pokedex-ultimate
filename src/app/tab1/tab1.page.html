@@ -7,6 +7,7 @@
       <div class="hero-caption"><span class="live-dot"></span> Cada gran equipo empieza con una elección.</div>
     </section>
     <ion-button class="compare-launch" fill="outline" (click)="actions.openComparison()">Comparar dos Pokémon</ion-button>
+    <app-favorites />
 <section aria-labelledby="catalog-title">
       <div class="section-heading"><div><p class="eyebrow">EXPLORÁ LA POKÉDEX</p><h2 id="catalog-title">Encontrá tu próximo compañero</h2></div>@if (filtered() && !searching()) { <span class="count-label" role="status">{{ searchTotal() }} coincidencias</span> } @else if (!filtered() && total()) { <span class="count-label">{{ total() }} Pokémon y formas</span> }</div>
       <div class="search-panel"><ion-searchbar aria-label="Buscar Pokémon por nombre parcial o número" placeholder="Nombre o número, ej. char o 25" [value]="query()" [debounce]="0" (ionInput)="search($event)" /><p>Buscá por nombre o número. La búsqueda respeta el tipo y la generación seleccionados.</p></div>

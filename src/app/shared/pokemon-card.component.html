@@ -7,6 +7,7 @@
     <h3>{{ displayName(pokemon.name) }}</h3>
     <div class="type-badges">@for (type of pokemon.types; track type) { <ion-badge [style.background]="typeTint(type)" [style.color]="typeColor(type)">{{ typeLabel(type) }}</ion-badge> }</div>
   </button>
+  <app-favorite-button [pokemon]="pokemon" />
   <div class="card-footer">
     <ion-button fill="clear" size="small" (click)="actions.openDetails(pokemon.id)" [attr.aria-label]="'Detalles de ' + pokemon.name">Detalles <ion-icon name="arrow-forward-outline" slot="end" aria-hidden="true" /></ion-button>
     <ion-button class="team-button" size="small" [fill]="team.contains(pokemon.id) ? 'solid' : 'outline'" [disabled]="team.full() && !team.contains(pokemon.id)" (click)="actions.toggleTeam(pokemon)" [attr.aria-label]="(team.contains(pokemon.id) ? 'Quitar a ' : 'Agregar a ') + pokemon.name + (team.contains(pokemon.id) ? ' del equipo' : ' al equipo')">

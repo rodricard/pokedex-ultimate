@@ -120,6 +120,9 @@ try {
   await cdp('Runtime.enable');
   await cdp('Page.enable');
   await cdp('Network.enable');
+  const downloadRoot = path.join(artifactRoot, 'downloads-' + Date.now());
+  await mkdir(downloadRoot, { recursive: true });
+  await cdp('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: downloadRoot });
   await cdp('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1100, deviceScaleFactor: 1, mobile: false });
   await cdp('Storage.clearDataForOrigin', { origin: 'http://127.0.0.1:4173', storageTypes: 'local_storage' });
   await cdp('Page.navigate', { url: 'http://127.0.0.1:4173/tabs/tab1' });
@@ -133,6 +136,33 @@ try {
     await screenshot('catalog-desktop.png');
   });
 
+  await check('Favoritos independientes: marcar, buscar, persistir y quitar', async () => {
+    await click('app-tab1 app-pokemon-card app-favorite-button ion-button');
+    await evaluate(() => document.querySelectorAll('app-tab1 app-pokemon-card app-favorite-button ion-button')[1].click());
+    assert.equal(await teamCount(), 0);
+    await cdp('Page.reload', { ignoreCache: true });
+    await waitFor(() => document.querySelectorAll('app-tab1 app-pokemon-card').length === 24, 'catálogo recargado');
+    assert.equal(await evaluate(() => JSON.parse(localStorage.getItem('pokedex-ultimate.favorites.v1')).length), 2);
+    await click('app-favorites summary');
+    await waitFor(() => document.querySelectorAll('app-favorites app-pokemon-card').length === 2, 'colección de favoritos');
+    await evaluate(async () => {
+      const input = await document.querySelector('app-favorites ion-searchbar').getInputElement();
+      input.value = '#002'; input.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+    });
+    await waitFor(() => document.querySelectorAll('app-favorites app-pokemon-card').length === 1 && /ivysaur/i.test(document.querySelector('app-favorites app-pokemon-card').textContent), 'buscar favorito por número');
+    await cdp('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+    await evaluate(() => document.querySelector('app-favorites').scrollIntoView({ block: 'start' }));
+    await screenshot('favorites-mobile.png');
+    await click('app-favorites app-favorite-button ion-button');
+    await waitFor(() => document.querySelectorAll('app-favorites app-pokemon-card').length === 0, 'quitar favorito filtrado');
+    await evaluate(async () => { const input = await document.querySelector('app-favorites ion-searchbar').getInputElement(); input.value = ''; input.dispatchEvent(new Event('input', { bubbles: true, composed: true })); });
+    await waitFor(() => document.querySelectorAll('app-favorites app-pokemon-card').length === 1, 'restaurar favoritos');
+    await click('app-favorites app-favorite-button ion-button');
+    await waitFor(() => document.querySelector('app-favorites').textContent.includes('Todavía no marcaste'), 'favoritos vacíos');
+    await click('app-favorites summary');
+    await cdp('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1100, deviceScaleFactor: 1, mobile: false });
+    await evaluate(async () => document.querySelector('app-tab1 ion-content').scrollToTop(0));
+  });
   await check('Detalles: seis estadísticas, altura, peso y cierre', async () => {
     await click('app-tab1 app-pokemon-card .card-main');
     await waitFor(() => document.querySelectorAll('ion-modal ion-progress-bar').length === 6, 'modal con seis estadísticas');
@@ -296,6 +326,28 @@ try {
     await screenshot('team-desktop.png');
   });
 
+  await check('Análisis defensivo: debilidades compartidas y actualización del equipo', async () => {
+    await click('app-team-analysis > details > summary');
+    await waitFor(() => document.querySelectorAll('app-team-analysis .defense-row').length > 0, 'análisis completo');
+    assert.ok(await evaluate(() => document.querySelectorAll('app-team-analysis .shared-weakness').length > 0));
+    await cdp('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+    await evaluate(() => document.querySelector('app-team-analysis').scrollIntoView({ block: 'start' }));
+    await screenshot('team-analysis-mobile.png');
+    assert.ok(await evaluate(async () => { const content = await document.querySelector('app-tab3 ion-content').getScrollElement(); return content.scrollWidth <= content.clientWidth + 1; }));
+    const removed = await evaluate(() => JSON.parse(localStorage.getItem('pokedex-ultimate.team.v1'))[0]);
+    await click('app-tab3 app-pokemon-card .team-button');
+    await waitFor(() => document.querySelector('app-team-analysis .shared-weakness')?.textContent.includes('de 5'), 'análisis actualizado a cinco');
+    await click('app-team-analysis > details > summary');
+    await click('ion-tab-button[tab="tab1"]');
+    await waitFor(() => location.pathname.endsWith('/tab1'), 'volver a catálogo');
+    await search(String(removed.id));
+    await waitFor(() => document.querySelectorAll('app-tab1 app-pokemon-card').length === 1, 'buscar integrante quitado');
+    await click('app-tab1 app-pokemon-card .team-button');
+    await search('');
+    await click('ion-tab-button[tab="tab3"]');
+    await waitFor(() => document.querySelectorAll('app-tab3 app-pokemon-card').length === 6, 'equipo de seis restaurado');
+    await cdp('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1100, deviceScaleFactor: 1, mobile: false });
+  });
   await check('Copias de equipos: guardar, cargar, renombrar, actualizar y eliminar', async () => {
     const answer = async (text) => {
       await waitFor(() => document.querySelector('ion-alert')?.presented === true, 'confirmación de equipo');
@@ -339,6 +391,40 @@ try {
     assert.equal(await teamCount(), 6);
     assert.equal(await evaluate(() => document.querySelectorAll('.saved-team').length), 1);
     await click('app-saved-teams summary');
+    await cdp('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1100, deviceScaleFactor: 1, mobile: false });
+  });
+  await check('Exportación real e importación validada con vista previa', async () => {
+    await click('app-saved-teams > details > summary');
+    const original = await evaluate(() => JSON.parse(localStorage.getItem('pokedex-ultimate.team.v1')).map(item => item.id));
+    await click('.saved-team app-export-team ion-button');
+    let exported;
+    const exportPath = path.join(downloadRoot, 'pokedex-exploradores.json');
+    for (let attempt = 0; attempt < 50; attempt++) {
+      try { exported = JSON.parse(await readFile(exportPath, 'utf8')); break; } catch { await new Promise(resolve => setTimeout(resolve, 100)); }
+    }
+    assert.equal(exported?.format, 'pokedex-ultimate-team'); assert.deepEqual(exported.members, original);
+    const documentNode = await cdp('DOM.getDocument');
+    const { nodeId } = await cdp('DOM.querySelector', { nodeId: documentNode.root.nodeId, selector: '#team-import-file' });
+    await cdp('DOM.setFileInputFiles', { nodeId, files: [exportPath] });
+    await waitFor(() => document.querySelectorAll('app-team-transfer .import-preview li').length === 6, 'vista previa validada');
+    assert.equal(await evaluate(() => document.querySelectorAll('.saved-team').length), 1);
+    await click('app-team-transfer .confirm-import');
+    await waitFor(() => document.querySelector('app-team-transfer [role="alert"]')?.textContent.includes('nombre'), 'nombre duplicado rechazado');
+    await evaluate(async () => { const input = await document.querySelector('app-team-transfer .import-name').getInputElement(); input.value = 'Respaldo importado'; input.dispatchEvent(new Event('input', { bubbles: true, composed: true })); });
+    await cdp('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+    await evaluate(() => document.querySelector('app-team-transfer .import-preview').scrollIntoView({ block: 'start' }));
+    await screenshot('team-import-mobile.png');
+    await click('app-team-transfer .confirm-import');
+    await waitFor(() => document.querySelectorAll('.saved-team').length === 2 && !document.querySelector('.import-preview'), 'guardar importación');
+    assert.deepEqual(await evaluate(() => JSON.parse(localStorage.getItem('pokedex-ultimate.team.v1')).map(item => item.id)), original);
+    await evaluate(() => {
+      const transfer = new DataTransfer(); transfer.items.add(new File(['{"format":"pokedex-ultimate-team","version":1,"name":"Inválido","members":[1,1]}'], 'invalid.json', { type: 'application/json' }));
+      const input = document.querySelector('#team-import-file'); input.files = transfer.files; input.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    await waitFor(() => document.querySelector('app-team-transfer [role="alert"]')?.textContent.includes('diferentes'), 'archivo inválido rechazado');
+    assert.equal(await evaluate(() => document.querySelectorAll('.saved-team').length), 2);
+    assert.ok(await evaluate(async () => { const content = await document.querySelector('app-tab3 ion-content').getScrollElement(); return content.scrollWidth <= content.clientWidth + 1; }));
+    await click('app-saved-teams > details > summary');
     await cdp('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1100, deviceScaleFactor: 1, mobile: false });
   });
   await check('Orden del equipo mediante botones y arrastre persiste al recargar', async () => {

@@ -37,3 +37,11 @@ Capturas nuevas de Chrome con PokéAPI real y viewport de 390 × 844; no son fot
 - [defense-mobile.png](defense-mobile.png): afinidades defensivas de Charizard, incluyendo Roca ×4 y Tierra ×0.
 - [evolution-mobile.png](evolution-mobile.png): cadena de Charmander y condiciones de evolución desplegadas.
 - [saved-teams-mobile.png](saved-teams-mobile.png): dos copias guardadas con acciones para cargar, renombrar, actualizar y eliminar.
+
+## Favoritos y herramientas de equipo (9 de noviembre de 2026)
+
+- [favorites-mobile.png](favorites-mobile.png): favoritos persistidos y búsqueda por número, independientes del equipo.
+- [team-analysis-mobile.png](team-analysis-mobile.png): debilidades compartidas y desglose por tipo atacante.
+- [team-import-mobile.png](team-import-mobile.png): vista previa de un archivo descargado desde la aplicación, con nombre nuevo antes de confirmar.
+
+Vistas de Chrome a 390 × 844; no representan una prueba física en Android.

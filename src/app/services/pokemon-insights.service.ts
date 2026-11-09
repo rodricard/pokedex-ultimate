@@ -74,10 +74,14 @@ export class PokemonInsightsService {
   constructor(private readonly http: HttpClient) {}
 
   getDefense(pokemon: Pokemon): Observable<DefenseEntry[]> {
-    return forkJoin(pokemon.types.map(entry => this.request(`/type/${encodeURIComponent(entry.type.name)}`))).pipe(
+    return this.getDefenseForTypes(pokemon.types.map(entry => entry.type.name));
+  }
+
+  getDefenseForTypes(names: readonly string[]): Observable<DefenseEntry[]> {
+    return forkJoin(names.map(name => this.request(`/type/${encodeURIComponent(name)}`))).pipe(
       map(types => defenseMultipliers(types.map(type => record(type) ? type['damage_relations'] : null))),
       catchError((error: unknown) => {
-        for (const entry of pokemon.types) this.cache.delete(`/type/${encodeURIComponent(entry.type.name)}`);
+        for (const name of names) this.cache.delete(`/type/${encodeURIComponent(name)}`);
         return throwError(() => error);
       }),
     );

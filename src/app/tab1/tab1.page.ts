@@ -11,10 +11,11 @@ import { PokemonApiError, PokemonService } from '../services/pokemon.service';
 import { TeamService } from '../services/team.service';
 import { PokemonCardComponent } from '../shared/pokemon-card.component';
 import { typeLabel } from '../shared/type-theme';
+import { FavoritesComponent } from '../shared/favorites.component';
 
 @Component({
   selector: 'app-tab1', standalone: true, templateUrl: 'tab1.page.html', styleUrl: 'tab1.page.scss',
-  imports: [IonContent, IonHeader, IonToolbar, IonButton, IonSearchbar, IonGrid, IonRow, IonCol, IonSpinner, IonInfiniteScroll, IonInfiniteScrollContent, IonIcon, IonSelect, IonSelectOption, RouterLink, PokemonCardComponent],
+  imports: [FavoritesComponent, IonContent, IonHeader, IonToolbar, IonButton, IonSearchbar, IonGrid, IonRow, IonCol, IonSpinner, IonInfiniteScroll, IonInfiniteScrollContent, IonIcon, IonSelect, IonSelectOption, RouterLink, PokemonCardComponent],
 })
 export class Tab1Page implements OnInit {
   readonly pokemon = signal<PokemonSummary[]>([]);

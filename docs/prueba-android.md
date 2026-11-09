@@ -4,7 +4,7 @@ La aplicación puede probarse en Chrome del teléfono sin Android Studio. Esto v
 
 1. Conectar computadora y teléfono a la misma red Wi-Fi.
 2. Desde el proyecto, ejecutar `npm start -- --host 0.0.0.0 --port 8100`.
-3. Abrir en Chrome del teléfono la dirección que la terminal muestra como **Network**, seguida de `/tabs/tab1`. En esta sesión se detectó `http://192.168.0.4:8100/tabs/tab1`; puede cambiar al reconectar la computadora.
+3. Abrir en Chrome del teléfono la dirección que la terminal muestra como **Network**, seguida de `/tabs/tab1`. El 9 de noviembre de 2026 se detectó `http://192.168.100.156:8100/tabs/tab1`; puede cambiar al reconectar la computadora.
 4. Mantener el servidor y la computadora encendidos. Para detenerlo, usar Ctrl+C en su terminal.
 
 Si la página no abre, comprobar que ambos equipos estén en la misma red, que no sea una red de invitados con aislamiento y que Windows permita Node.js en la red privada. No hace falta abrir puertos del router ni exponer la aplicación a Internet. Los permisos del firewall no fueron modificados automáticamente.
@@ -21,6 +21,9 @@ Si la página no abre, comprobar que ambos equipos estén en la misma red, que n
 - Girar la pantalla; revisar espacios, imágenes y ausencia de desplazamiento horizontal.
 - Revisar el botón Atrás de Chrome y cómo se cierran los modales.
 - Desconectar temporalmente la red, buscar un número no consultado y reintentar al reconectar.
+- Marcar corazones, abrir Mis favoritos, buscar por número y filtrar por tipo; recargar y comprobar que se conservan sin ocupar lugares del equipo.
+- Abrir Análisis defensivo del equipo, desplegar un tipo y cambiar un integrante; comprobar que el análisis se actualiza.
+- En Equipos guardados, exportar JSON, localizar la descarga en el teléfono, seleccionar ese archivo para importar, elegir un nombre distinto y confirmar la copia. Verificar que el equipo actual no cambie.
 
 El equipo pertenece al origen del navegador: `localhost:8100`, la IP local y el servidor de pruebas `127.0.0.1:4173` tienen almacenamientos diferentes. No se espera que compartan el equipo.
 

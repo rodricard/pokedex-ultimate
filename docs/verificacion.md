@@ -11,7 +11,7 @@ Se trabajó sobre la aplicación Ionic tabs existente con Angular Standalone, No
 | Comando ejecutado | Resultado final |
 | --- | --- |
 | `npm run build` | Compilación de producción exitosa; sin errores ni advertencias |
-| `npm test -- --watch=false` | 64 pruebas aprobadas en 12 archivos |
+| `npm test -- --watch=false` | 77 pruebas aprobadas en 15 archivos |
 | `npm run lint` | Análisis estático completado; todos los archivos pasan |
 
 Las pruebas cubren, entre otros casos, solicitudes HTTP y su reutilización, límite de concurrencia, errores y respuestas inválidas, búsqueda con espera y cancelación, paginación recuperable, cambio de tipo, conversiones y estadísticas del modal, límite de seis integrantes, duplicados, persistencia y fallos del almacenamiento.
@@ -20,7 +20,7 @@ Las pruebas unitarias utilizan respuestas controladas y datos de prueba. Esto pe
 
 ## Recorridos en navegador con API real
 
-Resultado final: **16 de 16 recorridos aprobados**, sin errores de consola ni excepciones JavaScript. Máximo observado en el recorrido completo: **ocho solicitudes simultáneas** a PokéAPI, contando índices y detalles. Cada tanda de detalles o cadenas especie/detalle mantiene un límite de seis. No hubo errores HTTP o de red inesperados. Se comprobaron catálogo de 24, detalles y cierre, búsqueda por nombre y número fuera de la página, filtros y paginación por tipo, equipo de seis, persistencia tras recargar, eliminación, cancelación y confirmación de vaciado, vistas de 390/320 px, scroll infinito y recuperación de conexión. También se verificaron filtros combinados, evoluciones navegables, afinidades y equipos guardados.
+Resultado final: **19 de 19 recorridos aprobados**, sin errores de consola ni excepciones JavaScript. Máximo observado en el recorrido completo: **ocho solicitudes simultáneas** a PokéAPI, contando índices y detalles. Cada tanda de detalles o cadenas especie/detalle mantiene un límite de seis. No hubo errores HTTP o de red inesperados. Se comprobaron catálogo de 24, detalles y cierre, búsqueda por nombre y número fuera de la página, filtros y paginación por tipo, equipo de seis, persistencia tras recargar, eliminación, cancelación y confirmación de vaciado, vistas de 390/320 px, scroll infinito y recuperación de conexión. También se verificaron filtros combinados, evoluciones navegables, afinidades, equipos guardados, favoritos, análisis defensivo y exportación/importación de archivos.
 
 El script `scripts/browser-smoke.mjs` utiliza Chrome DevTools Protocol y Node.js, sin dependencias adicionales. Requiere compilar con `npm run build` y Chrome iniciado con depuración local en el puerto 9222, un perfil de prueba independiente y modo headless. Ejecutar `node scripts/browser-smoke.mjs`: sirve exclusivamente `www/` en 127.0.0.1:4173 y genera el informe temporal en `.artifacts/browser/report.json`. Borra únicamente el almacenamiento del origen de prueba. El puerto 4173 debe estar libre.
 
@@ -60,3 +60,9 @@ El 5 de noviembre de 2026: build sin advertencias, lint correcto y 49 pruebas ap
 - Se revisaron cuatro capturas nuevas a 390 px: filtros combinados, afinidades, evoluciones y equipos guardados. Los recorridos anteriores de 390/320 px también aprobaron.
 
 El servidor de desarrollo respondió HTTP 200 en http://192.168.100.156:8100/tabs/tab1. Esta dirección corresponde a la red local observada y puede cambiar. No se atribuye una prueba humana en Android a estas funciones nuevas. El combate contra bot queda pendiente de análisis.
+
+## Favoritos, análisis y archivos de equipos (9 de noviembre de 2026)
+
+Resultado actualizado: build y lint correctos, 77 pruebas en 15 archivos, 19 recorridos de Chrome aprobados. Los nuevos recorridos verifican favoritos persistentes con búsqueda y eliminación sin ocupar el equipo; análisis defensivo y recálculo al quitar un integrante; descarga real de JSON al disco y selección del archivo descargado con DOM.setFileInputFiles, vista previa, rechazo de nombre duplicado, importación con nombre nuevo y rechazo de IDs duplicados sin alterar equipos existentes. Las pruebas unitarias también cubren cancelación, límite de archivo, escritura fallida y datos locales inválidos.
+
+Se revisaron tres capturas nuevas a 390 px: favoritos, análisis e importación. No se afirma una prueba física en Android de estas funciones. El usuario puede seguir la guía docs/prueba-android.md para probar descarga y selector de archivos en su teléfono.
