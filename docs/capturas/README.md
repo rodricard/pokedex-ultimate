@@ -29,3 +29,11 @@ También se incluyen estas capturas reales del 5 de noviembre de 2026:
 
 - [generation-desktop.png](generation-desktop.png): generación II, contador y listado inicial.
 - [generation-mobile.png](generation-mobile.png): combinación de generación II y búsqueda «chiko», con opción de limpiar filtros, a 390 px.
+## Ampliación del 9 de noviembre de 2026
+
+Capturas nuevas de Chrome con PokéAPI real y viewport de 390 × 844; no son fotografías de un Android físico:
+
+- [combined-filters-mobile.png](combined-filters-mobile.png): generación II, Agua y búsqueda «toto».
+- [defense-mobile.png](defense-mobile.png): afinidades defensivas de Charizard, incluyendo Roca ×4 y Tierra ×0.
+- [evolution-mobile.png](evolution-mobile.png): cadena de Charmander y condiciones de evolución desplegadas.
+- [saved-teams-mobile.png](saved-teams-mobile.png): dos copias guardadas con acciones para cargar, renombrar, actualizar y eliminar.

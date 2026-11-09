@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { Observable, of, throwError } from 'rxjs';
 import { Pokemon } from '../models/pokemon.model';
 import { PokemonService } from '../services/pokemon.service';
+import { PokemonInsightsService } from '../services/pokemon-insights.service';
 import { TeamService } from '../services/team.service';
 import { PokemonActionsService } from '../shared/pokemon-actions.service';
 import { PokemonDetailComponent } from './pokemon-detail.component';
@@ -36,6 +37,7 @@ describe('PokemonDetailComponent: ficha real y acciones', () => {
     await TestBed.configureTestingModule({
       imports: [PokemonDetailComponent],
       providers: [
+        { provide: PokemonInsightsService, useValue: { getDefense: () => of([]), getEvolution: () => of([]) } },
         { provide: PokemonService, useValue: { getPokemon, getAbility: (name: string) => of({ name, description: 'Descripción de prueba', language: 'es' }) } },
         { provide: ModalController, useValue: { dismiss } },
         { provide: PokemonActionsService, useValue: { toggleTeam } },

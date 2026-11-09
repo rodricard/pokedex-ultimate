@@ -22,6 +22,8 @@
       </div>
     </section>
 
+    <app-saved-teams />
+
     @if (team.storageError()) {
       <div class="error-state" role="alert">{{ team.storageError() }}</div>
     }

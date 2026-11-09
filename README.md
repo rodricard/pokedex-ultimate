@@ -18,12 +18,15 @@ El objetivo es demostrar navegación con Ionic, consumo de una API REST, compone
 ## Funcionalidades
 
 - **Pokémon:** catálogo con imágenes, números, tipos e indicador de pertenencia al equipo. Carga inicial de 24 resultados y carga progresiva con `ion-infinite-scroll`.
-- **Generaciones:** selector obtenido de PokéAPI, combinado con nombre parcial o número nacional, contador de coincidencias y botón para limpiar filtros. Muestra la variedad predeterminada de las especies que debutaron en cada generación.
+- **Filtros combinados:** generación de origen y tipo, junto con nombre parcial o número nacional, contador de coincidencias y limpieza de filtros. Al elegir una generación se muestra la variedad predeterminada de las especies que debutaron en ella.
 - **Búsqueda:** por nombre parcial de la API o número, aunque el Pokémon todavía no esté cargado. Ejemplos: `pikachu`, `25` o `mewtwo`. Los nombres de la API están en inglés; algunas formas utilizan guiones.
 - **Detalles:** modal con imagen, altura en metros, peso en kilogramos, habilidades traducidas y sus descripciones desde PokéAPI, y seis estadísticas oficiales. Si no hay descripción española se identifica el texto inglés.
 - **Comparador:** dos Pokémon elegidos por nombre completo o número, seis estadísticas lado a lado, totales calculados y validación de selecciones diferentes.
 - **Tipos:** lista obtenida de la API, selección visual y resultados cargados en grupos de 24.
 - **Mi equipo:** agregar, quitar, evitar duplicados, respetar el límite de seis y vaciar con confirmación. Incluye resumen de tipos y orden persistente mediante arrastre o botones accesibles.
+- **Equipos guardados:** hasta 20 copias con nombre de entre 1 y 40 caracteres, sin nombres repetidos. Cargar, renombrar, actualizar o eliminar desde Mi equipo. Los cambios del equipo actual no modifican una copia hasta elegir Actualizar; cargar una copia pide confirmación.
+- **Evoluciones:** cadena con ramas, condiciones alternativas y navegación a la ficha de cada especie. Las condiciones proceden de PokéAPI, pueden variar por juego y algunos nombres de objetos o versiones permanecen en inglés.
+- **Debilidades y resistencias:** multiplicadores de daño recibido según los tipos actuales, incluyendo tipos dobles e inmunidades. No contempla habilidades, objetos ni diferencias históricas entre juegos.
 - **Persistencia:** el equipo se recupera al volver a abrir la aplicación en el mismo navegador y origen. Borrar los datos del sitio también borra el equipo; no hay sincronización entre dispositivos.
 - **Estados de interfaz:** carga, ausencia de resultados, errores con reintento y una imagen de reemplazo cuando falta una ilustración.
 
@@ -74,15 +77,15 @@ La compilación de producción se escribe en `www/`, carpeta excluida de Git. `a
 
 ### Estado de verificación
 
-Verificaciones ejecutadas por Codex el **5 de noviembre de 2026**. Este registro distingue pruebas automatizadas, conexión real y revisión visual; las respuestas simuladas de las pruebas unitarias no demuestran por sí solas disponibilidad de PokéAPI. El alcance y las limitaciones están detallados en [docs/verificacion.md](docs/verificacion.md).
+Verificaciones actualizadas por Codex el **9 de noviembre de 2026**. Este registro distingue pruebas automatizadas, conexión real y revisión visual; las respuestas simuladas de las pruebas unitarias no demuestran por sí solas disponibilidad de PokéAPI. El alcance y las limitaciones están detallados en [docs/verificacion.md](docs/verificacion.md).
 
 | Verificación | Estado |
 | --- | --- |
 | Compilación de producción | `npm run build`: exitosa, sin advertencias en la ejecución final |
-| Pruebas automatizadas | `npm test -- --watch=false`: 49 pruebas aprobadas en 10 archivos |
+| Pruebas automatizadas | `npm test -- --watch=false`: 64 pruebas aprobadas en 12 archivos |
 | Análisis estático | `npm run lint`: todos los archivos analizados pasan |
 | Consultas a PokéAPI real | Aprobadas; detalles en tandas con concurrencia máxima de seis |
-| Navegación e interacciones en navegador | 13 recorridos aprobados; sin errores de consola ni excepciones JavaScript |
+| Navegación e interacciones en navegador | 16 recorridos aprobados; sin errores de consola ni excepciones JavaScript |
 | Revisión visual móvil y escritorio | Catálogo y detalles revisados; vistas móviles de 390 y 320 px sin desborde horizontal observado |
 | Android físico (versión web) | El usuario confirmó que carga correctamente en su teléfono el 5 de noviembre de 2026; recorridos completos pendientes |
 | APK | No generado; plataforma nativa Android no configurada |
@@ -98,14 +101,17 @@ Base de la API: `https://pokeapi.co/api/v2`.
 | `/pokemon?offset=…&limit=24` | Página del catálogo |
 | `/pokemon/{id}` o `/pokemon/{name}` | Información de un Pokémon y búsqueda |
 | `/type` | Lista de tipos disponibles |
-| `/type/{name}` | Pokémon que pertenecen al tipo seleccionado |
+| `/type/{name}` | Pokémon que pertenecen al tipo seleccionado y relaciones de daño |
 | `/generation` y `/generation/{name}` | Generaciones disponibles y sus especies |
-| `/pokemon-species/{name}` | Variedad predeterminada de la especie |
+| `/pokemon-species/{name}` | Variedad predeterminada y referencia a la cadena de evolución |
+| `/evolution-chain/{id}` | Especies, ramas y condiciones de evolución |
 | `/ability/{name}` | Nombre y descripción de habilidades en español, con caché |
 
 Las URL se construyen en `PokemonService` a partir del environment. Las páginas no realizan peticiones HTTP directamente. El servicio obtiene los detalles de cada grupo con un máximo de seis solicitudes simultáneas y reutiliza consultas mediante una caché en memoria. La búsqueda espera 400 ms y obtiene un índice de nombres desde la API, reutilizado en memoria. Busca fragmentos en todo ese índice y carga detalles en tandas de 24; el botón de más coincidencias amplía los resultados. Para números consulta directamente el detalle.
 
-`TeamService` concentra las reglas y el almacenamiento. Sus signals permiten que tarjetas, detalles y pestaña de equipo se actualicen cuando cambia la selección. Los componentes compartidos evitan repetir la presentación de las tarjetas y sus acciones.
+`TeamService` conserva el equipo actual y `TeamLibraryService` administra las copias con nombre bajo una clave independiente, sin migrar ni borrar el equipo anterior. Ambos escriben en almacenamiento antes de actualizar sus signals. `PokemonInsightsService` consulta y valida las evoluciones y relaciones de tipos; construye sus URL desde el environment y permite reintentar errores. Los componentes compartidos evitan repetir las tarjetas, acciones y nuevas secciones.
+
+El combate contra bot permanece pendiente de análisis y no forma parte de esta versión.
 
 ```text
 src/

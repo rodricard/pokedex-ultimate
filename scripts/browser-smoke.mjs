@@ -188,14 +188,14 @@ try {
   });
   await check('Generaciones: selección real, paginación, búsqueda combinada y limpiar filtros', async () => {
     const selectGeneration = async (label) => {
-      await click('app-tab1 ion-select');
+      await click('app-tab1 .generation-select');
       await waitFor(() => document.querySelector('ion-alert')?.presented === true, 'selector de generaciones');
       await new Promise(resolve => setTimeout(resolve, 350));
       await evaluate((text) => [...document.querySelectorAll('ion-alert .alert-radio-button')].find(button => button.textContent.trim() === text).click(), label);
       await evaluate(() => [...document.querySelectorAll('ion-alert .alert-button')].find(button => button.textContent.trim() === 'Aplicar').click());
       await waitFor(() => !document.querySelector('ion-alert'), 'aplicar generación');
     };
-    await waitFor(() => document.querySelectorAll('app-tab1 ion-select-option').length > 2, 'lista real generaciones');
+    await waitFor(() => document.querySelectorAll('app-tab1 .generation-select ion-select-option').length > 2, 'lista real generaciones');
     await selectGeneration('Generación II');
     await waitFor(() => document.querySelectorAll('app-tab1 app-pokemon-card').length === 24 && /chikorita/i.test(document.querySelector('app-tab1 app-pokemon-card').textContent), '24 especies generación II');
     await screenshot('generation-desktop.png');
@@ -216,6 +216,52 @@ try {
     await waitFor(() => document.querySelectorAll('app-tab1 app-pokemon-card').length === 24 && document.querySelector('app-tab1 ion-searchbar').value === '', 'limpiar filtros restaura catálogo');
     await cdp('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1100, deviceScaleFactor: 1, mobile: false });
     await evaluate(async () => document.querySelector('app-tab1 ion-content').scrollToTop(0));
+  });
+  await check('Tipo y generación combinados con búsqueda y limpieza', async () => {
+    const select = async (selector, label) => {
+      await click(selector);
+      await waitFor(() => document.querySelector('ion-alert')?.presented === true, 'selector presentado');
+      await new Promise(resolve => setTimeout(resolve, 350));
+      await evaluate(text => [...document.querySelectorAll('ion-alert .alert-radio-button')].find(button => button.textContent.trim() === text).click(), label);
+      await evaluate(() => [...document.querySelectorAll('ion-alert .alert-button')].find(button => button.textContent.trim() === 'Aplicar').click());
+      await waitFor(() => !document.querySelector('ion-alert'), 'selector cerrado');
+    };
+    await select('app-tab1 .generation-select', 'Generación II');
+    await select('app-tab1 .type-select', 'Agua');
+    await waitFor(() => document.querySelectorAll('app-tab1 app-pokemon-card').length > 0 && /totodile/i.test(document.querySelector('app-tab1 app-pokemon-card').textContent), 'agua de generación II');
+    assert.ok(await evaluate(() => [...document.querySelectorAll('app-tab1 app-pokemon-card')].every(card => card.textContent.includes('Agua'))));
+    await search('toto');
+    await waitFor(() => document.querySelectorAll('app-tab1 app-pokemon-card').length === 1 && /totodile/i.test(document.querySelector('app-tab1 app-pokemon-card').textContent), 'tres filtros combinados');
+    await cdp('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+    await evaluate(() => document.querySelector('app-tab1 .search-panel').scrollIntoView({ block: 'start' }));
+    await screenshot('combined-filters-mobile.png');
+    await search('25');
+    await waitFor(() => Boolean(document.querySelector('app-tab1 .empty-state')), 'combinación sin resultados');
+    await click('app-tab1 .clear-filters');
+    await waitFor(() => document.querySelectorAll('app-tab1 app-pokemon-card').length === 24, 'limpiar ambos filtros');
+    assert.equal(await evaluate(() => document.querySelector('app-tab1 .type-select').value), '');
+    await cdp('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1100, deviceScaleFactor: 1, mobile: false });
+  });
+  await check('Evoluciones navegables y afinidades reales de tipos dobles', async () => {
+    await search('6');
+    await waitFor(() => document.querySelectorAll('app-tab1 app-pokemon-card').length === 1 && /charizard/i.test(document.querySelector('app-tab1 app-pokemon-card').textContent), 'Charizard');
+    await click('app-tab1 app-pokemon-card .card-main');
+    await waitFor(() => document.querySelectorAll('app-pokemon-insights .evolutions > li').length === 3 && document.querySelector('app-pokemon-insights').textContent.includes('Roca ×4'), 'cadena y debilidad cuádruple');
+    assert.match(await evaluate(() => document.querySelector('app-pokemon-insights').textContent), /Tierra ×0/);
+    await cdp('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+    await evaluate(() => document.querySelector('#defense-title').scrollIntoView({ block: 'start' }));
+    await screenshot('defense-mobile.png');
+    await evaluate(() => { document.querySelector('app-pokemon-insights details').open = true; document.querySelector('#evolution-title').scrollIntoView({ block: 'start' }); });
+    await screenshot('evolution-mobile.png');
+    await click('ion-modal app-pokemon-insights .evolutions > li:first-child ion-button');
+    await waitFor(() => /charmander/i.test(document.querySelector('ion-modal h1')?.textContent ?? ''), 'abrir especie dentro de la ficha');
+    await waitFor(() => !document.querySelector('app-pokemon-insights ion-spinner'), 'afinidades de nueva ficha');
+    assert.ok(!await evaluate(() => document.querySelector('app-pokemon-insights').textContent.includes('Roca ×4')));
+    await click('ion-modal ion-buttons ion-button');
+    await waitFor(() => !document.querySelector('ion-modal'), 'cerrar ficha');
+    await search('');
+    await waitFor(() => document.querySelectorAll('app-tab1 app-pokemon-card').length === 24, 'catálogo restaurado');
+    await cdp('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1100, deviceScaleFactor: 1, mobile: false });
   });
   await check('Tipos reales: filtro, paginación, detalles y agregar al equipo', async () => {
     await click('ion-tab-button[tab="tab2"]');
@@ -250,6 +296,51 @@ try {
     await screenshot('team-desktop.png');
   });
 
+  await check('Copias de equipos: guardar, cargar, renombrar, actualizar y eliminar', async () => {
+    const answer = async (text) => {
+      await waitFor(() => document.querySelector('ion-alert')?.presented === true, 'confirmación de equipo');
+      await new Promise(resolve => setTimeout(resolve, 350));
+      await evaluate(value => [...document.querySelectorAll('ion-alert .alert-button')].find(button => button.textContent.trim() === value).click(), text);
+      await waitFor(() => !document.querySelector('ion-alert'), 'cerrar confirmación');
+    };
+    const name = async (value) => evaluate(async text => {
+      const input = await document.querySelector('app-saved-teams ion-input').getInputElement();
+      input.value = text; input.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+    }, value);
+    await click('app-saved-teams summary');
+    await name('Exploradores'); await click('app-saved-teams .save-team');
+    await waitFor(() => document.querySelectorAll('.saved-team').length === 1, 'primera copia');
+    await click('app-tab3 app-pokemon-card .team-button');
+    await waitFor(() => document.querySelectorAll('app-tab3 app-pokemon-card').length === 5, 'editar equipo activo');
+    await click('.saved-team .load-team'); await answer('Cancelar'); assert.equal(await teamCount(), 5);
+    await click('.saved-team .load-team'); await answer('Cargar');
+    await waitFor(() => document.querySelectorAll('app-tab3 app-pokemon-card').length === 6, 'restaurar copia');
+    await name('Reserva'); await click('app-saved-teams .save-team');
+    await waitFor(() => document.querySelectorAll('.saved-team').length === 2, 'segunda copia');
+    await click('.saved-team:last-child .rename-team');
+    await waitFor(() => document.querySelector('ion-alert')?.presented === true, 'renombrar copia');
+    await evaluate(() => { const input = document.querySelector('ion-alert input'); input.value = 'Viajeros'; input.dispatchEvent(new Event('input', { bubbles: true })); });
+    await answer('Guardar');
+    await waitFor(() => document.querySelector('.saved-team:last-child h3')?.textContent === 'Viajeros', 'nombre nuevo');
+    await click('app-tab3 app-pokemon-card .team-button');
+    await click('.saved-team:last-child .update-team'); await answer('Actualizar');
+    assert.equal(await evaluate(() => JSON.parse(localStorage.getItem('pokedex-ultimate.saved-teams.v1'))[1].members.length), 5);
+    await click('.saved-team:first-child .load-team'); await answer('Cargar');
+    await cdp('Page.reload', { ignoreCache: true });
+    await waitFor(() => document.querySelectorAll('app-tab3 app-pokemon-card').length === 6 && document.querySelectorAll('.saved-team').length === 2, 'persisten copias y equipo');
+    await click('app-saved-teams summary');
+    await cdp('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+    await evaluate(() => document.querySelector('app-saved-teams').scrollIntoView({ block: 'start' }));
+    await screenshot('saved-teams-mobile.png');
+    assert.ok(await evaluate(async () => { const content = await document.querySelector('app-tab3 ion-content').getScrollElement(); return content.scrollWidth <= content.clientWidth + 1; }));
+    await click('.saved-team:last-child .delete-team'); await answer('Cancelar');
+    assert.equal(await evaluate(() => document.querySelectorAll('.saved-team').length), 2);
+    await click('.saved-team:last-child .delete-team'); await answer('Eliminar');
+    assert.equal(await teamCount(), 6);
+    assert.equal(await evaluate(() => document.querySelectorAll('.saved-team').length), 1);
+    await click('app-saved-teams summary');
+    await cdp('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1100, deviceScaleFactor: 1, mobile: false });
+  });
   await check('Orden del equipo mediante botones y arrastre persiste al recargar', async () => {
     const original = await evaluate(() => JSON.parse(localStorage.getItem('pokedex-ultimate.team.v1')).map(p => p.id));
     await click('app-tab3 .order-toggle');

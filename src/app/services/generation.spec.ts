@@ -28,6 +28,21 @@ describe('Filtro de generaciones: servicio', () => {
   });
   afterEach(() => http.verify());
 
+  it('cruza generación y tipo antes de cargar detalles, excluyendo formas alternativas', () => {
+    api.getGenerationPokemon('generation-i', '', 24, 'water').subscribe(page => {
+      expect(page.total).toBe(1); expect(page.items[0].id).toBe(7);
+    });
+    http.expectOne(base + '/generation/generation-i').flush({ id: 1, name: 'generation-i', pokemon_species: [resource(1, 'bulbasaur'), resource(7, 'squirtle')] });
+    http.expectOne(base + '/type/water').flush({ id: 11, name: 'water', pokemon: [
+      { slot: 1, pokemon: { name: 'squirtle', url: base + '/pokemon/7/' } },
+      { slot: 1, pokemon: { name: 'other-form', url: base + '/pokemon/10001/' } },
+    ] });
+    http.expectOne(base + '/pokemon-species/squirtle').flush({ varieties: [{ is_default: true, pokemon: { name: 'squirtle', url: '' } }] });
+    http.expectOne(base + '/pokemon/squirtle').flush(pokemon(7, 'squirtle'));
+    http.expectNone(base + '/pokemon-species/bulbasaur');
+    http.expectNone(base + '/pokemon/other-form');
+  });
+
   it('obtiene la lista desde la API y permite reintentar si falla', () => {
     api.getGenerations().subscribe({ error: error => expect(error.status).toBe(503) });
     http.expectOne(base + '/generation?limit=100').flush({}, { status: 503, statusText: 'Unavailable' });
@@ -92,10 +107,12 @@ describe('Filtro de generaciones: servicio', () => {
 
 describe('Filtro de generaciones: página', () => {
   let page: Tab1Page;
-  let api: { getGenerations: ReturnType<typeof vi.fn>; getGenerationPokemon: ReturnType<typeof vi.fn>; getPokemonPage: ReturnType<typeof vi.fn>; searchPokemon: ReturnType<typeof vi.fn> };
+  let api: { getTypes: ReturnType<typeof vi.fn>; getTypePokemon: ReturnType<typeof vi.fn>; getGenerations: ReturnType<typeof vi.fn>; getGenerationPokemon: ReturnType<typeof vi.fn>; getPokemonPage: ReturnType<typeof vi.fn>; searchPokemon: ReturnType<typeof vi.fn> };
   beforeEach(() => {
     vi.useFakeTimers(); localStorage.clear();
     api = {
+      getTypes: vi.fn(() => of([{ name: 'water', url: '' }])),
+      getTypePokemon: vi.fn(() => of({ items: [], total: 0 })),
       getGenerations: vi.fn(() => of([{ name: 'generation-i', url: '' }, { name: 'generation-ii', url: '' }])),
       getGenerationPokemon: vi.fn(() => of({ items: [], total: 0 })),
       getPokemonPage: vi.fn(() => of({ items: [{ id: 1, name: 'bulbasaur', image: 'assets/pokemon-placeholder.svg', types: ['grass'] }], total: 1 })),
@@ -105,6 +122,19 @@ describe('Filtro de generaciones: página', () => {
     page.ngOnInit();
   });
   afterEach(() => { TestBed.resetTestingModule(); vi.useRealTimers(); localStorage.clear(); });
+
+  it('combina tipo, generación y texto, y restablece el límite al cambiar filtros', () => {
+    page.setType('water'); vi.advanceTimersByTime(0);
+    expect(api.getTypePokemon).toHaveBeenLastCalledWith('water', '', 24);
+    page.query.set('to'); page.setGeneration('generation-ii'); vi.advanceTimersByTime(400);
+    expect(api.getGenerationPokemon).toHaveBeenLastCalledWith('generation-ii', 'to', 24, 'water');
+    page.moreSearch(); vi.advanceTimersByTime(400);
+    expect(api.getGenerationPokemon).toHaveBeenLastCalledWith('generation-ii', 'to', 48, 'water');
+    page.setGeneration('generation-i'); vi.advanceTimersByTime(400);
+    expect(api.getGenerationPokemon).toHaveBeenLastCalledWith('generation-i', 'to', 24, 'water');
+    page.clearFilters();
+    expect(page.selectedType()).toBe(''); expect(page.filtered()).toBe(false);
+  });
 
   it('cancela una generación anterior y restaura el catálogo al limpiar', () => {
     const pending = new Subject<PokemonPage>();

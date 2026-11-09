@@ -9,21 +9,26 @@
     <ion-button class="compare-launch" fill="outline" (click)="actions.openComparison()">Comparar dos Pokémon</ion-button>
 <section aria-labelledby="catalog-title">
       <div class="section-heading"><div><p class="eyebrow">EXPLORÁ LA POKÉDEX</p><h2 id="catalog-title">Encontrá tu próximo compañero</h2></div>@if (filtered() && !searching()) { <span class="count-label" role="status">{{ searchTotal() }} coincidencias</span> } @else if (!filtered() && total()) { <span class="count-label">{{ total() }} Pokémon y formas</span> }</div>
-      <div class="search-panel"><ion-searchbar aria-label="Buscar Pokémon por nombre parcial o número" placeholder="Nombre o número, ej. char o 25" [value]="query()" [debounce]="0" (ionInput)="search($event)" /><p>Buscá por nombre o número. La búsqueda respeta la generación seleccionada.</p></div>
+      <div class="search-panel"><ion-searchbar aria-label="Buscar Pokémon por nombre parcial o número" placeholder="Nombre o número, ej. char o 25" [value]="query()" [debounce]="0" (ionInput)="search($event)" /><p>Buscá por nombre o número. La búsqueda respeta el tipo y la generación seleccionados.</p></div>
       <div class="generation-filter">
-        <ion-select label="Generación de origen" labelPlacement="stacked" interface="alert" [interfaceOptions]="{ header: 'Elegí una generación' }" cancelText="Cancelar" okText="Aplicar" [value]="generation()" [disabled]="loadingGenerations() || !generations().length" (ionChange)="setGeneration($event.detail.value)">
+        <ion-select class="generation-select" label="Generación de origen" labelPlacement="stacked" interface="alert" [interfaceOptions]="{ header: 'Elegí una generación' }" cancelText="Cancelar" okText="Aplicar" [value]="generation()" [disabled]="loadingGenerations() || !generations().length" (ionChange)="setGeneration($event.detail.value)">
           <ion-select-option value="">Todas las generaciones</ion-select-option>
           @for (item of generations(); track item.name) { <ion-select-option [value]="item.name">{{ generationLabel(item.name) }}</ion-select-option> }
         </ion-select>
+        <ion-select class="type-select" label="Tipo" labelPlacement="stacked" interface="alert" [interfaceOptions]="{ header: 'Elegí un tipo' }" cancelText="Cancelar" okText="Aplicar" [value]="selectedType()" [disabled]="loadingTypes() || !types().length" (ionChange)="setType($event.detail.value)">
+          <ion-select-option value="">Todos los tipos</ion-select-option>
+          @for (item of types(); track item.name) { <ion-select-option [value]="item.name">{{ typeLabel(item.name) }}</ion-select-option> }
+        </ion-select>
         @if (filtered()) { <ion-button class="clear-filters" fill="clear" (click)="clearFilters()">Limpiar filtros</ion-button> }
       </div>
+<div aria-live="polite">@if (loadingTypes()) { <p>Cargando tipos…</p> } @if (typesError()) { <p role="alert">{{ typesError() }}</p><ion-button (click)="loadTypes()">Reintentar tipos</ion-button> }</div>
       @if (loadingGenerations()) { <p class="filter-note" role="status">Cargando generaciones…</p> }
       @if (generationsError()) { <div class="error-state" role="alert"><p>{{ generationsError() }}</p><ion-button (click)="loadGenerations()">Reintentar generaciones</ion-button></div> }
       @if (generation()) { <p class="filter-note">{{ generationLabel(generation()) }} · Especies que debutaron en esta generación, en su variedad predeterminada. El número corresponde a la Pokédex Nacional.</p> }
       @if (team.full()) { <div class="info-banner" role="status"><ion-icon name="shield-checkmark-outline" aria-hidden="true" /> Equipo completo. Quitá un integrante desde Mi equipo para sumar otro.</div> }
       @if (searching()) { <div class="loading-state" role="status"><ion-spinner name="crescent" /><p>Buscando en la Pokédex…</p></div> }
       @if (filtered() && searchError()) { <div class="error-state" role="alert"><p>{{ searchError() }}</p><ion-button (click)="retrySearch()">Reintentar búsqueda</ion-button></div> }
-      @if (filtered() && !searching() && !searchError() && !searchResult().length) { <div class="empty-state"><span class="pokeball large" aria-hidden="true"></span><h3>No encontramos ese Pokémon</h3><p>Probá con otro nombre o número, o quitá el filtro de generación.</p></div> }
+      @if (filtered() && !searching() && !searchError() && !searchResult().length) { <div class="empty-state"><span class="pokeball large" aria-hidden="true"></span><h3>No encontramos ese Pokémon</h3><p>Probá con otro nombre o número, o limpiá los filtros.</p></div> }
       @if (visiblePokemon().length) {
         <div class="results-heading"><span>{{ filtered() ? 'Resultados filtrados' : 'Todos los Pokémon' }}</span><span>{{ visiblePokemon().length }} {{ visiblePokemon().length === 1 ? 'descubierto' : 'descubiertos' }}</span></div>
         <ion-grid class="pokemon-grid"><ion-row>@for (item of visiblePokemon(); track item.id) { <ion-col size="6" size-md="4" size-lg="3"><app-pokemon-card [pokemon]="item" /></ion-col> }</ion-row></ion-grid>

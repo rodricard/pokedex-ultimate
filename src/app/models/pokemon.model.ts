@@ -12,6 +12,7 @@ export interface ApiResourceList {
 }
 
 export interface Pokemon {
+  species?: NamedApiResource;
   id: number;
   name: string;
   height: number;

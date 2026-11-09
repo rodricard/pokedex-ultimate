@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { Observable, TimeoutError, catchError, from, map, mergeMap, of, shareReplay, switchMap, throwError, timeout, toArray } from 'rxjs';
+import { Observable, TimeoutError, catchError, from, forkJoin, map, mergeMap, of, shareReplay, switchMap, throwError, timeout, toArray } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { ApiResourceList, NamedApiResource, Pokemon, PokemonPage, PokemonSummary, toSummary } from '../models/pokemon.model';
 import { PokemonType } from '../models/pokemon-type.model';
@@ -175,14 +175,20 @@ export class PokemonService {
     return this.list('/generation?limit=100').pipe(map(page => page.results));
   }
 
-  getGenerationPokemon(name: string, query = '', limit = 24): Observable<PokemonPage> {
+  getGenerationPokemon(name: string, query = '', limit = 24, type = ''): Observable<PokemonPage> {
     const generation = this.cached(this.generationCache, name,
       () => this.request(`/generation/${encodeURIComponent(name)}`, isGeneration), 30);
     const term = query.trim().toLowerCase();
-    return generation.pipe(
-      map(data => [...data.pokemon_species]
+    return forkJoin({ generation, type: type ? this.getType(type) : of(null) }).pipe(
+      map(({ generation: data, type: selectedType }) => {
+        // Los IDs nacionales de los Pokémon base cruzan ambos índices de PokéAPI.
+        // Las formas alternativas tienen otros IDs y no sustituyen la variedad predeterminada.
+        const typeIds = selectedType ? new Set(selectedType.pokemon.map(entry => Number(entry.pokemon.url.match(/\/pokemon\/(\d+)\/?$/)?.[1]))) : null;
+        return [...data.pokemon_species]
+        .filter(species => !typeIds || typeIds.has(speciesId(species)))
         .filter(species => /^\d+$/.test(term) ? speciesId(species) === Number(term) : species.name.includes(term))
-        .sort((a, b) => speciesId(a) - speciesId(b))),
+        .sort((a, b) => speciesId(a) - speciesId(b));
+      }),
       switchMap(matches => from(matches.slice(0, Math.max(1, limit)).map((species, index) => ({ species, index }))).pipe(
         // La especie declara su variedad predeterminada: no suponemos que sus nombres coincidan.
         mergeMap(({ species, index }) => this.cached(this.speciesCache, species.name,
@@ -193,6 +199,23 @@ export class PokemonService {
         toArray(),
         map(results => ({ items: results.sort((a, b) => a.index - b.index).map(result => result.item), total: matches.length })),
       )),
+    );
+  }
+
+  getTypePokemon(name: string, query = '', limit = 24): Observable<PokemonPage> {
+    const term = query.trim().toLowerCase();
+    return this.getType(name).pipe(
+      map(type => type.pokemon.map(entry => entry.pokemon).filter(item => /^\d+$/.test(term)
+        ? Number(item.url.match(/\/pokemon\/(\d+)\/?$/)?.[1]) === Number(term) : item.name.includes(term))),
+      switchMap(matches => this.getPokemonSummaries(matches.slice(0, limit).map(item => item.name))
+        .pipe(map(items => ({ items, total: matches.length })))),
+    );
+  }
+
+  getDefaultPokemon(species: string): Observable<Pokemon> {
+    return this.cached(this.speciesCache, species,
+      () => this.request(`/pokemon-species/${encodeURIComponent(species)}`, isSpecies), 240).pipe(
+      switchMap(data => this.getPokemon(data.varieties.find(variety => variety.is_default)!.pokemon.name)),
     );
   }
 

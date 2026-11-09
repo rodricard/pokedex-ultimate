@@ -135,3 +135,14 @@ Las habilidades consultan /ability/{name}: se selecciona un nombre español y la
 `/generation` aporta las opciones; `/generation/{name}` aporta las especies de cada generación. El servicio filtra nombres o números nacionales y los ordena por número antes de solicitar los detalles visibles. Usa `/pokemon-species/{name}` para conocer la variedad predeterminada y luego consulta su Pokémon. Así no confunde una especie con una forma alternativa ni mantiene rangos de IDs escritos a mano.
 
 El catálogo conserva la lista general mientras muestra los resultados filtrados. Cambiar generación o búsqueda cancela la consulta anterior con switchMap; limpiar restaura el catálogo. Cada tanda trabaja con hasta seis cadenas de solicitudes simultáneas y reutiliza cachés. El selector no representa todos los Pokémon que aparecen en los juegos de una región: representa las especies que debutaron en la generación.
+## Filtros combinados, evoluciones y equipos guardados
+
+El filtro de generación cruza los IDs nacionales de especies con los Pokémon base del tipo elegido antes de descargar detalles. Después aplica nombre o número y el límite visible. Las formas alternativas conservan su comportamiento en el catálogo sin generación; no sustituyen la variedad predeterminada al filtrar por generación.
+
+PokemonInsightsService resuelve la especie del Pokémon (también para formas alternativas), consulta su cadena y recorre sus ramas conservando el padre y los métodos alternativos. Las URL de cadenas se reconstruyen con el environment. Las condiciones son informativas y dependen de lo registrado por PokéAPI y de la versión del juego.
+
+Las afinidades multiplican las relaciones defensivas de ambos tipos. Dos debilidades dan ×4, dos resistencias ×0.25, una debilidad y una resistencia se cancelan; una inmunidad mantiene ×0. No es un simulador de combate: no calcula habilidades, objetos ni movimientos concretos.
+
+TeamService sigue guardando el equipo actual. TeamLibraryService guarda hasta 20 copias bajo otra clave de localStorage; cargar una copia requiere confirmación y actualiza el equipo actual. Modificar el equipo no sobrescribe sus copias. Actualizar es una acción explícita. Se validan datos restaurados, integrantes, duplicados y nombres; una escritura fallida conserva el estado anterior.
+
+Para demostrarlo: filtrar generación II y Agua, buscar «toto», abrir la cadena de Charizard y guardar/cargar dos equipos desde la tercera pestaña. El combate contra bot se analizará aparte.

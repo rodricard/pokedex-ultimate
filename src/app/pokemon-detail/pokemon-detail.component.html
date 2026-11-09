@@ -14,6 +14,9 @@
       <div class="stats">@for (stat of detail.stats; track stat.stat.name) { <div class="stat"><span>{{ statLabels[stat.stat.name] || stat.stat.name }}</span><strong>{{ stat.base_stat }}</strong><ion-progress-bar [value]="progress(stat.base_stat)" [style.--progress-background]="typeColor(item.types[0])" [attr.aria-label]="(statLabels[stat.stat.name] || stat.stat.name) + ': ' + stat.base_stat" /></div> }</div>
       <ion-button expand="block" class="detail-action" [fill]="team.contains(detail.id) ? 'outline' : 'solid'" [disabled]="team.full() && !team.contains(detail.id)" (click)="actions.toggleTeam(item)"><ion-icon [name]="team.contains(detail.id) ? 'remove-outline' : 'add-outline'" slot="start" />{{ team.contains(detail.id) ? 'Quitar de mi equipo' : 'Agregar a mi equipo' }}</ion-button>
       @if (team.full() && !team.contains(detail.id)) { <p class="full-note" role="status">Equipo completo: quitá un integrante para liberar un lugar.</p> }
+      @if (navigating()) { <p role="status">Abriendo ficha…</p> }
+      @if (navigationError()) { <p role="alert">{{ navigationError() }}</p> }
+      <app-pokemon-insights [pokemon]="detail" [navigating]="navigating()" (selectSpecies)="openSpecies($event)" />
     </div>
   } }
 </ion-content>

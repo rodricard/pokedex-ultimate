@@ -10,6 +10,7 @@ import { PokemonActionsService } from '../shared/pokemon-actions.service';
 import { PokemonApiError, PokemonService } from '../services/pokemon.service';
 import { TeamService } from '../services/team.service';
 import { PokemonCardComponent } from '../shared/pokemon-card.component';
+import { typeLabel } from '../shared/type-theme';
 
 @Component({
   selector: 'app-tab1', standalone: true, templateUrl: 'tab1.page.html', styleUrl: 'tab1.page.scss',
@@ -29,7 +30,12 @@ export class Tab1Page implements OnInit {
   readonly generation = signal('');
   readonly loadingGenerations = signal(false);
   readonly generationsError = signal('');
-  readonly filtered = computed(() => Boolean(this.query() || this.generation()));
+  readonly types = signal<NamedApiResource[]>([]);
+  readonly selectedType = signal('');
+  readonly typesError = signal('');
+  readonly loadingTypes = signal(false);
+  readonly typeLabel = typeLabel;
+  readonly filtered = computed(() => Boolean(this.query() || this.generation() || this.selectedType()));
   private searchLimit = 24;
   readonly visiblePokemon = computed(() => this.filtered() ? this.searchResult() : this.pokemon());
   private readonly searches = new Subject<string>();
@@ -43,7 +49,9 @@ export class Tab1Page implements OnInit {
     this.searches.pipe(
       switchMap(query => this.filtered() ? timer(query ? 400 : 0).pipe(
         switchMap(() => this.generation()
-          ? this.api.getGenerationPokemon(this.generation(), query, this.searchLimit)
+          ? this.selectedType() ? this.api.getGenerationPokemon(this.generation(), query, this.searchLimit, this.selectedType())
+            : this.api.getGenerationPokemon(this.generation(), query, this.searchLimit)
+          : this.selectedType() ? this.api.getTypePokemon(this.selectedType(), query, this.searchLimit)
           : this.api.searchPokemon(query, this.searchLimit)),
         map(page => ({ ...page, error: '' })),
         catchError((error: unknown) => of({ items: [], total: 0, error: error instanceof PokemonApiError && error.status === 404 ? '' : 'No pudimos buscar. Revisá tu conexión e intentá de nuevo.' })),
@@ -57,6 +65,21 @@ export class Tab1Page implements OnInit {
     });
     this.loadMore();
     this.loadGenerations();
+    this.loadTypes();
+  }
+
+  loadTypes(): void {
+    if (this.loadingTypes()) return;
+    this.loadingTypes.set(true); this.typesError.set('');
+    this.api.getTypes().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: types => { this.types.set(types); this.loadingTypes.set(false); },
+      error: () => { this.typesError.set('No pudimos cargar los tipos.'); this.loadingTypes.set(false); },
+    });
+  }
+
+  setType(name: string): void {
+    if (name && !this.types().some(type => type.name === name)) return;
+    this.selectedType.set(name); this.resetSearch();
   }
 
   loadGenerations(): void {
@@ -78,7 +101,7 @@ export class Tab1Page implements OnInit {
     this.resetSearch();
   }
 
-  clearFilters(): void { this.generation.set(''); this.query.set(''); this.resetSearch(); }
+  clearFilters(): void { this.generation.set(''); this.selectedType.set(''); this.query.set(''); this.resetSearch(); }
 
   search(event: SearchbarCustomEvent): void {
     const query = (event.detail.value ?? '').trim().toLowerCase().replace(/^#/, '');

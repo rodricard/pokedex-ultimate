@@ -42,7 +42,7 @@ describe('Tab1Page: catálogo y búsqueda', () => {
       items: Array.from({ length: 24 }, (_, index) => summary(offset + index + 1)),
       total: 48,
     }));
-    const api = { getGenerations: () => of([]), getPokemon, getPokemonPage, searchPokemon: (query: string) => getPokemon(query).pipe(map(pokemon => ({ items: [toSummary(pokemon)], total: 1 }))) } as unknown as PokemonService;
+    const api = { getTypes: () => of([]), getGenerations: () => of([]), getPokemon, getPokemonPage, searchPokemon: (query: string) => getPokemon(query).pipe(map(pokemon => ({ items: [toSummary(pokemon)], total: 1 }))) } as unknown as PokemonService;
     page = TestBed.runInInjectionContext(() => new Tab1Page(api, new TeamService(), inject(DestroyRef), {} as PokemonActionsService));
     page.ngOnInit();
   });

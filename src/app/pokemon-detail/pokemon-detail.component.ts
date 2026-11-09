@@ -1,6 +1,7 @@
 import { Component, DestroyRef, Input, OnInit, computed, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AbilityInfoComponent } from '../shared/ability-info.component';
+import { PokemonInsightsComponent } from '../shared/pokemon-insights.component';
 import { DecimalPipe } from '@angular/common';
 import { IonHeader, IonToolbar, IonTitle, IonButtons, IonButton, IonContent, IonIcon, IonBadge, IonSpinner, IonProgressBar, ModalController } from '@ionic/angular';
 import { addIcons } from 'ionicons';
@@ -13,7 +14,7 @@ import { dexNumber, displayName, typeColor, typeLabel, typeTint } from '../share
 
 @Component({
   selector: 'app-pokemon-detail', standalone: true,
-  imports: [AbilityInfoComponent, DecimalPipe, IonHeader, IonToolbar, IonTitle, IonButtons, IonButton, IonContent, IonIcon, IonBadge, IonSpinner, IonProgressBar],
+  imports: [PokemonInsightsComponent, AbilityInfoComponent, DecimalPipe, IonHeader, IonToolbar, IonTitle, IonButtons, IonButton, IonContent, IonIcon, IonBadge, IonSpinner, IonProgressBar],
   templateUrl: './pokemon-detail.component.html', styleUrl: './pokemon-detail.component.scss',
 })
 export class PokemonDetailComponent implements OnInit {
@@ -22,6 +23,8 @@ export class PokemonDetailComponent implements OnInit {
   readonly summary = computed(() => this.pokemon() ? toSummary(this.pokemon()!) : null);
   readonly loading = signal(false);
   readonly error = signal('');
+  readonly navigating = signal(false);
+  readonly navigationError = signal('');
   readonly typeLabel = typeLabel; readonly typeColor = typeColor; readonly typeTint = typeTint;
   readonly dexNumber = dexNumber; readonly displayName = displayName;
   readonly statLabels: Record<string, string> = { hp: 'HP · Vida', attack: 'Ataque', defense: 'Defensa', 'special-attack': 'Ataque especial', 'special-defense': 'Defensa especial', speed: 'Velocidad' };
@@ -37,6 +40,14 @@ export class PokemonDetailComponent implements OnInit {
     });
   }
   close(): void { void this.modalController.dismiss(); }
+  openSpecies(name: string): void {
+    if (this.navigating()) return;
+    this.navigating.set(true); this.navigationError.set('');
+    this.api.getDefaultPokemon(name).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: pokemon => { this.pokemonId = pokemon.id; this.pokemon.set(pokemon); this.navigating.set(false); },
+      error: () => { this.navigationError.set('No pudimos abrir esa ficha. Revisá tu conexión y volvé a intentarlo.'); this.navigating.set(false); },
+    });
+  }
   progress(value: number): number { return Math.min(1, value / 255); }
   imageError(event: Event): void {
     const image = event.target as HTMLImageElement; image.onerror = null; image.src = 'assets/pokemon-placeholder.svg';

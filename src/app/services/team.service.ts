@@ -4,7 +4,7 @@ import { PokemonSummary } from '../models/pokemon.model';
 export type AddTeamResult = 'added' | 'duplicate' | 'full' | 'storage-error';
 export const TEAM_STORAGE_KEY = 'pokedex-ultimate.team.v1';
 
-function isMember(value: unknown): value is PokemonSummary {
+export function isMember(value: unknown): value is PokemonSummary {
   if (typeof value !== 'object' || value === null) return false;
   const candidate = value as Record<string, unknown>;
   return Number.isInteger(candidate['id']) && Number(candidate['id']) > 0
@@ -46,6 +46,14 @@ export class TeamService {
 
   clear(): boolean {
     return this.persist([]);
+  }
+
+  replace(members: readonly PokemonSummary[]): boolean {
+    if (members.length > 6 || !members.every(isMember) || new Set(members.map(member => member.id)).size !== members.length) {
+      this.storageError.set('El equipo no es válido. Debe contener hasta seis Pokémon diferentes.');
+      return false;
+    }
+    return this.persist(members.map(member => this.copy(member)));
   }
 
   reorder(from: number, to: number): boolean {

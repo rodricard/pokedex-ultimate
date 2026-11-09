@@ -109,3 +109,10 @@ Se preparó el servidor web de la red local para una prueba en el Android del us
 El usuario pidió mejoras como filtros por generación y solicitó opciones futuras, mencionando un combate contra bot como posible ampliación. Codex añadió el filtro por generación combinado con la búsqueda, limpieza de filtros, conteo de coincidencias y carga ampliable. No se implementó combate: permanece como propuesta.
 
 La lista y las especies se obtienen de PokéAPI. Se consulta la variedad predeterminada de cada especie para evitar asumir que especie y Pokémon tienen el mismo nombre (por ejemplo, Deoxys). Se añadieron interfaces en `models/pokemon-generation.model.ts`, métodos y cachés en PokemonService, controles del catálogo y ocho pruebas nuevas. El recorrido real añadió selección de generaciones II/III, búsqueda, paginación, limpieza y vista móvil. Esta función nueva no tiene todavía una confirmación de prueba humana en el teléfono.
+## Continuación del 9 de noviembre de 2026
+
+Tras crear AGENTS.md a pedido del usuario, Codex retomó las mejoras pendientes sobre la arquitectura existente. Consultó las Skills ionic-angular, angular-developer, security-best-practices y frontend-design, aplicando sus recomendaciones compatibles con Ionic 9, Angular 22 sin Zone.js y el estilo actual. No instaló dependencias.
+
+Se completaron filtros combinados de tipo/generación/búsqueda, cadenas de evolución navegables con condiciones, afinidades defensivas y hasta 20 copias de equipos con nombre. Se conservaron la clave y los datos del equipo actual, las tres pestañas y los componentes existentes. El combate contra bot permanece pendiente por indicación del usuario.
+
+Verificación de esta ampliación: compilación de producción correcta, lint aprobado, 64 pruebas en 12 archivos y 16 recorridos de Chrome con PokéAPI real, sin errores de consola, excepciones JavaScript ni fallos de red inesperados. Se añadieron cuatro capturas móviles y se verificó HTTP 200 en la dirección LAN actual. Estas comprobaciones automatizadas no equivalen a una prueba humana de las funciones nuevas ni a una compilación Android nativa.
