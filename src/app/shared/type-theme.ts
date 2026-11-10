@@ -9,11 +9,11 @@ const themes: Record<string, [string, string, string]> = {
   rock: ['Roca', '#806d37', '#f5f1e6'], ghost: ['Fantasma', '#62508d', '#f0ebfa'],
   dragon: ['Dragón', '#6544bc', '#efeaff'], dark: ['Siniestro', '#4c5361', '#eceef2'],
   steel: ['Acero', '#4e727b', '#eaf2f4'], fairy: ['Hada', '#a04787', '#fceefa'],
-  stellar: ['Astral', '#436b94', '#eef4fb'], unknown: ['Desconocido', '#64748b', '#f1f5f9'],
+  stellar: ['Astral', '#436b94', '#eef4fb'], unknown: ['Desconocido', 'var(--app-muted)', 'var(--app-soft)'],
   shadow: ['Oscuro (especial)', '#4c5361', '#eceef2'],
 };
 export const typeLabel = (name: string): string => themes[name]?.[0] ?? name;
-export const typeColor = (name: string): string => themes[name]?.[1] ?? '#64748b';
-export const typeTint = (name: string): string => themes[name]?.[2] ?? '#f1f5f9';
+export const typeColor = (name: string): string => themes[name]?.[1] ?? 'var(--app-muted)';
+export const typeTint = (name: string): string => themes[name]?.[2] ?? 'var(--app-soft)';
 export const displayName = (name: string): string => name.replaceAll('-', ' ');
 export const dexNumber = (id: number): string => `#${String(id).padStart(4, '0')}`;

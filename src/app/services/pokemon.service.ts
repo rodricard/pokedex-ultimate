@@ -27,7 +27,7 @@ function isList(value: unknown): value is ApiResourceList {
     && Array.isArray(value['results']) && value['results'].every(isResource);
 }
 
-function isPokemon(value: unknown): value is Pokemon {
+export function isPokemon(value: unknown): value is Pokemon {
   if (!isRecord(value) || !Number.isInteger(value['id']) || Number(value['id']) < 1
     || typeof value['name'] !== 'string' || !value['name']
     || typeof value['height'] !== 'number' || !Number.isFinite(value['height']) || value['height'] < 0

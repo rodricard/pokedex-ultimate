@@ -1,5 +1,5 @@
-ion-tab-bar { --background: #fff; border-top: 1px solid #e9edf2; height: calc(68px + var(--ion-safe-area-bottom, 0px)); padding-bottom: var(--ion-safe-area-bottom, 0px); box-shadow: 0 -4px 22px #1e293b04; }
-ion-tab-button { --color: #64748b; --color-selected: #dc2626; max-width: 200px; font-size: 11px; font-weight: 650; letter-spacing: .1px; }
+ion-tab-bar { --background: var(--ion-card-background); border-top: 1px solid var(--app-border); height: calc(68px + var(--ion-safe-area-bottom, 0px)); padding-bottom: var(--ion-safe-area-bottom, 0px); box-shadow: 0 -4px 22px #1e293b04; }
+ion-tab-button { --color: var(--app-muted); --color-selected: #dc2626; max-width: 200px; font-size: 11px; font-weight: 650; letter-spacing: .1px; }
 ion-tab-button ion-icon { font-size: 23px; margin-bottom: 4px; padding: 3px 15px; border-radius: 12px; transition: background .2s; }
 ion-tab-button.tab-selected ion-icon { background: #fff0ef; }
 ion-badge { font-size: 9px; min-width: 15px; padding: 3px; }

@@ -12,6 +12,7 @@ export interface ApiResourceList {
 }
 
 export interface Pokemon {
+  moves?: { move: NamedApiResource; version_group_details: { level_learned_at: number; version_group: NamedApiResource; move_learn_method: NamedApiResource }[] }[];
   species?: NamedApiResource;
   id: number;
   name: string;
@@ -19,7 +20,8 @@ export interface Pokemon {
   weight: number;
   sprites: {
     front_default: string | null;
-    other?: { 'official-artwork'?: { front_default: string | null } };
+    front_shiny?: string | null;
+    other?: { 'official-artwork'?: { front_default: string | null; front_shiny?: string | null } };
   };
   types: { slot: number; type: NamedApiResource }[];
   abilities: { is_hidden: boolean; slot: number; ability: NamedApiResource }[];

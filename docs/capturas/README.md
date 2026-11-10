@@ -1,5 +1,15 @@
 # Capturas reales de Pokédex Ultimate
 
+## Información, apariencia y consulta offline (10 de noviembre de 2026)
+
+- [moves-mobile.png](moves-mobile.png): movimientos de Charizard en Scarlet/Violet por nivel, con valores actuales y carga de más resultados.
+- [dark-mobile.png](dark-mobile.png): catálogo en apariencia oscura.
+- [offline-detail-mobile.png](offline-detail-mobile.png): copia básica de Charizard Mega X con fecha y símbolo local, sin consultar imágenes o información adicional.
+
+Capturas de Chrome a 320 × 740. Son emulación web, no una instalación de APK.
+
+## Evidencias anteriores
+
 Capturadas por Codex el 5 de noviembre de 2026 en Chrome, ejecutando la compilación de producción con PokéAPI real. Las vistas móviles utilizan emulación de dimensiones; no representan una instalación Android física. No se editaron los datos ni las imágenes de la aplicación.
 
 | Archivo | Contenido |

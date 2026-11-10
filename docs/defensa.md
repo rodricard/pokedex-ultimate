@@ -1,5 +1,11 @@
 # Guía para defender Pokédex Ultimate
 
+## Ampliación: información y preferencias
+
+La ficha distingue especie, variedad y apariencia shiny. Las descripciones priorizan español y conservan el juego de origen. Los movimientos se filtran por juego y método de aprendizaje, pero sus valores de potencia, precisión, PP, tipo y categoría son actuales, no históricos. Se consultan al desplegar la sección, en tandas de 12 y con cuatro solicitudes simultáneas como máximo.
+
+Los filtros y el orden se guardan en una clave independiente; la ordenación afecta a lo cargado. El tema permite seguir al sistema o elegir claro/oscuro. Las últimas 30 fichas básicas guardadas tienen fecha y pueden recuperarse si falla la conexión: no incluyen movimientos, evoluciones ni imágenes descargadas y no garantizan iniciar la web sin Internet. Las claves anteriores de equipos y favoritos se conservan.
+
 ## Explicación inicial
 
 “Pokédex Ultimate es una aplicación Ionic con Angular Standalone. Tiene tres pestañas: una para buscar y explorar Pokémon, otra para consultar tipos y otra para administrar un equipo. Los datos provienen de PokéAPI y el equipo se guarda en el navegador.”

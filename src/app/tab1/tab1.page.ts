@@ -12,10 +12,13 @@ import { TeamService } from '../services/team.service';
 import { PokemonCardComponent } from '../shared/pokemon-card.component';
 import { typeLabel } from '../shared/type-theme';
 import { FavoritesComponent } from '../shared/favorites.component';
+import { inject, viewChild } from '@angular/core';
+import { CatalogOrder, CatalogPreferencesService } from '../services/catalog-preferences.service';
+import { VisitedPokemonComponent } from '../shared/visited-pokemon.component';
 
 @Component({
   selector: 'app-tab1', standalone: true, templateUrl: 'tab1.page.html', styleUrl: 'tab1.page.scss',
-  imports: [FavoritesComponent, IonContent, IonHeader, IonToolbar, IonButton, IonSearchbar, IonGrid, IonRow, IonCol, IonSpinner, IonInfiniteScroll, IonInfiniteScrollContent, IonIcon, IonSelect, IonSelectOption, RouterLink, PokemonCardComponent],
+  imports: [VisitedPokemonComponent, FavoritesComponent, IonContent, IonHeader, IonToolbar, IonButton, IonSearchbar, IonGrid, IonRow, IonCol, IonSpinner, IonInfiniteScroll, IonInfiniteScrollContent, IonIcon, IonSelect, IonSelectOption, RouterLink, PokemonCardComponent],
 })
 export class Tab1Page implements OnInit {
   readonly pokemon = signal<PokemonSummary[]>([]);
@@ -38,7 +41,16 @@ export class Tab1Page implements OnInit {
   readonly typeLabel = typeLabel;
   readonly filtered = computed(() => Boolean(this.query() || this.generation() || this.selectedType()));
   private searchLimit = 24;
-  readonly visiblePokemon = computed(() => this.filtered() ? this.searchResult() : this.pokemon());
+  readonly preferences = inject(CatalogPreferencesService);
+  readonly content = viewChild(IonContent);
+  readonly order = signal<CatalogOrder>('api');
+  private scrollPosition = 0;
+  readonly visiblePokemon = computed(() => {
+    const items = this.filtered() ? this.searchResult() : this.pokemon();
+    const order = this.order(); if (order === 'api') return items;
+    return [...items].sort((a, b) => order === 'number-asc' ? a.id - b.id : order === 'number-desc' ? b.id - a.id
+      : order === 'name-asc' ? a.name.localeCompare(b.name) : b.name.localeCompare(a.name));
+  });
   private readonly searches = new Subject<string>();
   private offset = 0;
   constructor(private api: PokemonService, public team: TeamService, private destroyRef: DestroyRef, public actions: PokemonActionsService) {
@@ -46,6 +58,8 @@ export class Tab1Page implements OnInit {
   }
 
   ngOnInit(): void {
+    const saved = this.preferences.read();
+    this.query.set(saved.query); this.generation.set(saved.generation); this.selectedType.set(saved.type); this.order.set(saved.order);
     // switchMap cancela la consulta anterior inmediatamente, incluso durante el debounce.
     this.searches.pipe(
       switchMap(query => this.filtered() ? timer(query ? 400 : 0).pipe(
@@ -67,7 +81,16 @@ export class Tab1Page implements OnInit {
     this.loadMore();
     this.loadGenerations();
     this.loadTypes();
+    if (this.filtered()) this.retrySearch();
   }
+
+  setOrder(value: string): void {
+    if (!['api', 'number-asc', 'number-desc', 'name-asc', 'name-desc'].includes(value)) return;
+    this.order.set(value as CatalogOrder); this.savePreferences();
+  }
+  private savePreferences(): void { this.preferences.save({ query: this.query(), generation: this.generation(), type: this.selectedType(), order: this.order() }); }
+  rememberScroll(top: number): void { this.scrollPosition = top; }
+  ionViewDidEnter(): void { if (this.scrollPosition) void this.content()?.scrollToPoint(0, this.scrollPosition, 0); }
 
   loadTypes(): void {
     if (this.loadingTypes()) return;
@@ -111,6 +134,7 @@ export class Tab1Page implements OnInit {
   }
 
   private resetSearch(): void {
+    this.savePreferences(); this.scrollPosition = 0;
     this.searchLimit = 24;
     this.searchTotal.set(0);
     this.searchResult.set([]);

@@ -30,10 +30,10 @@ import { typeLabel } from './type-theme';
     </details>
   `,
   styles: [`
-    .favorites { margin: 20px 0; border: 1px solid #e2e8f0; border-radius: 18px; padding: 16px; background: #fff; }
+    .favorites { margin: 20px 0; border: 1px solid var(--app-border); border-radius: 18px; padding: 16px; background: var(--ion-card-background); }
     summary { cursor: pointer; font-weight: 700; padding: 4px 0; } summary span { font-size: .85rem; margin-left: 8px; }
     summary:focus-visible { outline: 2px solid var(--ion-color-primary); outline-offset: 3px; }
-    p { font-size: .9rem; color: #64748b; line-height: 1.6; } [role=alert] { color: var(--ion-color-danger); }
+    p { font-size: .9rem; color: var(--app-muted); line-height: 1.6; } [role=alert] { color: var(--ion-color-danger); }
     .filters { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; } ion-searchbar { flex: 1 1 220px; padding: 0; }
     ion-select { flex: 1 1 180px; } ion-grid { padding: 0; margin: 0 -8px; }
     @media(max-width: 380px) { .favorites { padding: 10px; } }

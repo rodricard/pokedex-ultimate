@@ -33,6 +33,12 @@ El objetivo es demostrar navegación con Ionic, consumo de una API REST, compone
 - **Persistencia:** el equipo se recupera al volver a abrir la aplicación en el mismo navegador y origen. Borrar los datos del sitio también borra el equipo; no hay sincronización entre dispositivos.
 - **Estados de interfaz:** carga, ausencia de resultados, errores con reintento y una imagen de reemplazo cuando falta una ilustración.
 
+- **Especies y variedades:** descripción en español con juego de origen (inglés identificado si falta traducción), categoría, selección de variedades e imagen shiny cuando exista.
+- **Movimientos por juego:** filtro por juego y método de aprendizaje, nivel y detalles traducidos; carga en tandas de 12. Tipo, potencia, precisión, categoría y PP corresponden a los valores actuales de PokéAPI, no a cada versión histórica.
+- **Preferencias del catálogo:** conserva búsqueda, generación, tipo y orden entre recargas. Ordena solamente los resultados cargados; conserva la posición al volver entre pestañas durante la sesión.
+- **Apariencia:** clara, oscura o según el dispositivo, configurable desde Mi equipo y persistente.
+- **Fichas básicas sin conexión:** conserva las últimas 30 fichas visitadas, sin duplicados, con fecha. Permite recuperar tipos, medidas, nombres de habilidades y estadísticas cuando falla la consulta. No descarga imágenes ni secciones adicionales; no garantiza iniciar la web sin Internet.
+
 La consulta a PokéAPI requiere conexión. La aplicación no implementa un backend propio ni una cuenta de usuario.
 
 ## Tecnologías
@@ -80,15 +86,15 @@ La compilación de producción se escribe en `www/`, carpeta excluida de Git. `a
 
 ### Estado de verificación
 
-Verificaciones actualizadas por Codex el **9 de noviembre de 2026**. Este registro distingue pruebas automatizadas, conexión real y revisión visual; las respuestas simuladas de las pruebas unitarias no demuestran por sí solas disponibilidad de PokéAPI. El alcance y las limitaciones están detallados en [docs/verificacion.md](docs/verificacion.md).
+Verificaciones actualizadas por Codex el **10 de noviembre de 2026**. Este registro distingue pruebas automatizadas, conexión real y revisión visual; las respuestas simuladas de las pruebas unitarias no demuestran por sí solas disponibilidad de PokéAPI. El alcance y las limitaciones están detallados en [docs/verificacion.md](docs/verificacion.md).
 
 | Verificación | Estado |
 | --- | --- |
 | Compilación de producción | `npm run build`: exitosa, sin advertencias en la ejecución final |
-| Pruebas automatizadas | `npm test -- --watch=false`: 77 pruebas aprobadas en 15 archivos |
+| Pruebas automatizadas | `npm test -- --watch=false`: 89 pruebas aprobadas en 16 archivos |
 | Análisis estático | `npm run lint`: todos los archivos analizados pasan |
 | Consultas a PokéAPI real | Aprobadas; detalles en tandas con concurrencia máxima de seis |
-| Navegación e interacciones en navegador | 19 recorridos aprobados; sin errores de consola ni excepciones JavaScript |
+| Navegación e interacciones en navegador | 23 recorridos aprobados; sin errores de consola ni excepciones JavaScript |
 | Revisión visual móvil y escritorio | Catálogo y detalles revisados; vistas móviles de 390 y 320 px sin desborde horizontal observado |
 | Android físico (versión web) | El usuario confirmó que carga correctamente en su teléfono el 5 de noviembre de 2026; recorridos completos pendientes |
 | APK | No generado; plataforma nativa Android no configurada |
@@ -109,8 +115,9 @@ Base de la API: `https://pokeapi.co/api/v2`.
 | `/pokemon-species/{name}` | Variedad predeterminada y referencia a la cadena de evolución |
 | `/evolution-chain/{id}` | Especies, ramas y condiciones de evolución |
 | `/ability/{name}` | Nombre y descripción de habilidades en español, con caché |
+| `/move/{name}` | Detalles actuales y traducciones de movimientos |
 
-Las URL se construyen en `PokemonService` a partir del environment. Las páginas no realizan peticiones HTTP directamente. El servicio obtiene los detalles de cada grupo con un máximo de seis solicitudes simultáneas y reutiliza consultas mediante una caché en memoria. La búsqueda espera 400 ms y obtiene un índice de nombres desde la API, reutilizado en memoria. Busca fragmentos en todo ese índice y carga detalles en tandas de 24; el botón de más coincidencias amplía los resultados. Para números consulta directamente el detalle.
+Las URL se construyen en los servicios a partir del environment. Las páginas no realizan peticiones HTTP directamente. `PokemonService` obtiene los detalles de cada grupo con un máximo de seis solicitudes simultáneas y reutiliza consultas mediante una caché en memoria. `PokemonResearchService` valida las descripciones y los movimientos, limita las consultas de movimientos a cuatro simultáneas y conserva una caché acotada. La búsqueda espera 400 ms y obtiene un índice de nombres desde la API, reutilizado en memoria. Busca fragmentos en todo ese índice y carga detalles en tandas de 24; el botón de más coincidencias amplía los resultados. Para números consulta directamente el detalle.
 
 `TeamService` conserva el equipo actual y `TeamLibraryService` administra las copias con nombre bajo una clave independiente, sin migrar ni borrar el equipo anterior. Ambos escriben en almacenamiento antes de actualizar sus signals. `PokemonInsightsService` consulta y valida las evoluciones y relaciones de tipos; construye sus URL desde el environment y permite reintentar errores. Los componentes compartidos evitan repetir las tarjetas, acciones y nuevas secciones.
 
@@ -146,7 +153,7 @@ La aplicación integra `ion-searchbar`, `ion-card`, `ion-grid`, `ion-badge`, `io
 
 ## Capturas y entrega
 
-Se incluyen quince capturas reales tomadas por Codex en Chrome, con vistas móviles emuladas y de escritorio. Consultá el [índice de capturas](docs/capturas/README.md). No equivalen a pruebas en Android físico.
+Se incluyen capturas reales tomadas por Codex en Chrome, con vistas móviles emuladas y de escritorio. Consultá el [índice de capturas](docs/capturas/README.md). No equivalen a pruebas en Android físico.
 
 ![Catálogo en escritorio](docs/capturas/catalog-desktop.png)
 

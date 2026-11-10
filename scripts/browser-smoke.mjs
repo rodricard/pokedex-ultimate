@@ -120,6 +120,7 @@ try {
   await cdp('Runtime.enable');
   await cdp('Page.enable');
   await cdp('Network.enable');
+  await cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'light' }] });
   const downloadRoot = path.join(artifactRoot, 'downloads-' + Date.now());
   await mkdir(downloadRoot, { recursive: true });
   await cdp('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: downloadRoot });
@@ -494,7 +495,7 @@ try {
     await click('app-tab1 app-pokemon-card .card-main');
     await waitFor(() => document.querySelectorAll('ion-modal ion-progress-bar').length === 6, 'modal móvil');
     await screenshot('detail-mobile.png');
-    await evaluate(async () => document.querySelector('ion-modal ion-content').scrollToBottom(0));
+    await evaluate(() => document.querySelector('ion-modal .stats-heading').scrollIntoView({ block: 'start' }));
     await screenshot('detail-mobile-stats.png');
     await click('ion-modal ion-buttons ion-button');
     await waitFor(() => !document.querySelector('ion-modal'), 'cerrar modal móvil');
@@ -524,6 +525,101 @@ try {
     await click('app-tab1 .error-state ion-button');
     await waitFor(() => document.querySelectorAll('app-tab1 app-pokemon-card').length === 1 && /gimmighoul/i.test(document.querySelector('app-tab1 app-pokemon-card').textContent), 'reintento exitoso');
     await search('');
+  });
+
+  const selectOption = async (selector, value) => {
+    await click(selector);
+    await waitFor(() => document.querySelector('ion-alert')?.presented === true, 'selector presentado');
+    await new Promise(resolve => setTimeout(resolve, 350));
+    await evaluate((query, selected) => {
+      const options = [...document.querySelectorAll(query + ' ion-select-option')];
+      const index = options.findIndex(option => option.value === selected);
+      if (index < 0) throw new Error('Opción ausente: ' + selected);
+      document.querySelectorAll('ion-alert .alert-radio-button')[index].click();
+    }, selector, value);
+    await click('ion-alert .alert-button:not(.alert-button-role-cancel)');
+    await waitFor(() => !document.querySelector('ion-alert'), 'selector cerrado');
+  };
+
+  await check('Descripción española, shiny, movimientos por juego y variedades', async () => {
+    await search('6');
+    await waitFor(() => document.querySelectorAll('app-tab1 app-pokemon-card').length === 1 && /charizard/i.test(document.querySelector('app-tab1 app-pokemon-card').textContent), 'Charizard');
+    await click('app-tab1 app-pokemon-card .card-main');
+    await waitFor(() => document.querySelector('.species-description')?.getAttribute('lang') === 'es', 'descripción española');
+    const original = await evaluate(() => document.querySelector('ion-modal .detail-hero img').src);
+    await click('ion-modal .shiny-toggle');
+    assert.notEqual(await evaluate(() => document.querySelector('ion-modal .detail-hero img').src), original);
+    await click('ion-modal .moves-section summary');
+    await selectOption('ion-modal .move-version', 'scarlet-violet');
+    await selectOption('ion-modal .move-method', 'level-up');
+    await waitFor(() => document.querySelectorAll('.move-list li').length === 12, 'primeros movimientos');
+    assert.match(await evaluate(() => document.querySelector('.move-list').textContent), /Nivel/);
+    await click('ion-modal .more-moves');
+    await waitFor(() => document.querySelectorAll('.move-list li').length > 12, 'más movimientos');
+    await evaluate(() => document.querySelector('.moves-section').scrollIntoView());
+    await screenshot('moves-mobile.png');
+    await selectOption('ion-modal .variety-select', 'charizard-mega-x');
+    await waitFor(() => /charizard mega x/i.test(document.querySelector('ion-modal h1')?.textContent ?? ''), 'variedad Mega X');
+    assert.equal(await evaluate(() => document.querySelectorAll('ion-modal ion-progress-bar').length), 6);
+    await click('ion-modal ion-buttons ion-button');
+    await waitFor(() => !document.querySelector('ion-modal'), 'cerrar variedad');
+  });
+
+  await check('Orden y búsqueda sobreviven a una recarga', async () => {
+    await search('char');
+    await waitFor(() => document.querySelectorAll('app-tab1 app-pokemon-card').length >= 3, 'búsqueda parcial');
+    await selectOption('app-tab1 .order-select', 'number-desc');
+    await cdp('Page.reload', { ignoreCache: true });
+    await waitFor(() => document.querySelector('app-tab1 .order-select')?.value === 'number-desc' && document.querySelectorAll('app-tab1 app-pokemon-card').length >= 3, 'preferencias restauradas');
+    assert.equal(await evaluate(() => document.querySelector('app-tab1 ion-searchbar').value), 'char');
+    const ids = await evaluate(() => [...document.querySelectorAll('app-tab1 app-pokemon-card .dex-number')].map(el => Number(el.textContent.replace(/\D/g, ''))));
+    assert.ok(ids.length >= 3);
+    assert.deepEqual(ids, [...ids].sort((a, b) => b - a));
+    await selectOption('app-tab1 .order-select', 'api');
+    await search('');
+    await waitFor(() => document.querySelectorAll('app-tab1 app-pokemon-card').length >= 24, 'catálogo restaurado');
+    await evaluate(async () => document.querySelector('app-tab1 ion-content').scrollToPoint(0, 450, 0));
+    await new Promise(resolve => setTimeout(resolve, 250));
+    await click('ion-tab-button[tab="tab2"]');
+    await click('ion-tab-button[tab="tab1"]');
+    await waitFor(async () => Math.abs((await document.querySelector('app-tab1 ion-content').getScrollElement()).scrollTop - 450) < 5, 'posición restaurada');
+  });
+
+  await check('Tema oscuro persistente y adaptación al sistema', async () => {
+    await click('ion-tab-button[tab="tab3"]');
+    await waitFor(() => Boolean(document.querySelector('.theme-select')), 'apariencia');
+    await selectOption('.theme-select', 'dark');
+    assert.equal(await evaluate(() => document.documentElement.classList.contains('app-dark')), true);
+    await cdp('Page.reload', { ignoreCache: true });
+    await waitFor(() => document.querySelector('.theme-select')?.value === 'dark', 'tema restaurado');
+    await click('ion-tab-button[tab="tab1"]');
+    await waitFor(() => document.querySelectorAll('app-tab1 app-pokemon-card').length >= 24, 'catálogo oscuro');
+    await evaluate(async () => document.querySelector('app-tab1 ion-content').scrollToTop(0));
+    assert.equal(await evaluate(() => getComputedStyle(document.querySelector('.catalog-hero')).backgroundColor), 'rgb(52, 35, 50)');
+    await screenshot('dark-mobile.png');
+    await click('ion-tab-button[tab="tab3"]');
+    await selectOption('.theme-select', 'system');
+    await cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'dark' }] });
+    await waitFor(() => document.documentElement.classList.contains('app-dark'), 'sistema oscuro');
+    await cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'light' }] });
+    await waitFor(() => !document.documentElement.classList.contains('app-dark'), 'sistema claro');
+    await click('ion-tab-button[tab="tab1"]');
+  });
+
+  await check('Ficha básica guardada disponible sin conexión', async () => {
+    await click('app-visited-pokemon summary');
+    await waitFor(() => document.querySelectorAll('app-visited-pokemon ion-button').length > 0, 'copias guardadas');
+    expectedOffline = true;
+    await cdp('Network.emulateNetworkConditions', { offline: true, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
+    await click('app-visited-pokemon ion-button');
+    await waitFor(() => document.querySelector('ion-modal .info-banner')?.textContent.includes('copia básica guardada'), 'ficha offline');
+    assert.equal(await evaluate(() => document.querySelectorAll('ion-modal ion-progress-bar').length), 6);
+    assert.equal(await evaluate(() => document.querySelectorAll('ion-modal app-pokemon-research, ion-modal app-ability-info').length), 0);
+    await screenshot('offline-detail-mobile.png');
+    await click('ion-modal ion-buttons ion-button');
+    await waitFor(() => !document.querySelector('ion-modal'), 'cerrar copia');
+    await cdp('Network.emulateNetworkConditions', { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
+    expectedOffline = false;
   });
 
   assert.equal(report.runtimeExceptions.length, 0, `Excepciones JS: ${report.runtimeExceptions.join('\n')}`);

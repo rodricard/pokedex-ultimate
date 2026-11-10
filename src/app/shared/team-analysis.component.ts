@@ -37,11 +37,11 @@ import { displayName, typeColor, typeLabel } from './type-theme';
     </details>
   `,
   styles: [`
-    .analysis { margin: 24px 0; padding: 20px; border: 1px solid #e2e8f0; border-radius: 18px; background: #fff; }
+    .analysis { margin: 24px 0; padding: 20px; border: 1px solid var(--app-border); border-radius: 18px; background: var(--ion-card-background); }
     summary { cursor: pointer; font-weight: 700; line-height: 1.6; } summary:focus-visible { outline: 2px solid var(--ion-color-primary); outline-offset: 3px; }
-    p { color: #64748b; font-size: .9rem; line-height: 1.6; } h3 { font-size: 1rem; } .shared-weakness { color: #334155; }
+    p { color: var(--app-muted); font-size: .9rem; line-height: 1.6; } h3 { font-size: 1rem; } .shared-weakness { color: var(--ion-text-color); }
     [role=alert] { color: var(--ion-color-danger); } ion-spinner { width: 20px; height: 20px; vertical-align: middle; }
-    .defense-row { border-top: 1px solid #e2e8f0; padding: 12px 0; } .defense-row summary span { display: block; font-size: .8rem; font-weight: 500; margin-top: 6px; }
+    .defense-row { border-top: 1px solid var(--app-border); padding: 12px 0; } .defense-row summary span { display: block; font-size: .8rem; font-weight: 500; margin-top: 6px; }
     ion-badge { padding: 6px 10px; vertical-align: middle; } .defense-row p { margin: 8px 0; overflow-wrap: anywhere; }
   `],
 })

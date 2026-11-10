@@ -16,7 +16,7 @@ import { PokemonService } from '../services/pokemon.service';
       }
       @if (error()) { <p role="alert">No se pudo cargar la descripción.</p><ion-button size="small" fill="clear" (click)="load()">Reintentar habilidad</ion-button> }
     </article>`,
-  styles: [`:host { display: block; width: 100%; } article { background: white; border: 1px solid #e2e8f0; padding: 12px; border-radius: 12px; } strong { text-transform: capitalize; font-size: 13px; } p, small { font-size: 12px; line-height: 1.6; color: #64748b; } p { margin: 6px 0 0; } ion-spinner { width: 20px; height: 16px; margin-left: 10px; }`],
+  styles: [`:host { display: block; width: 100%; } article { background: var(--ion-card-background); border: 1px solid var(--app-border); padding: 12px; border-radius: 12px; } strong { text-transform: capitalize; font-size: 13px; } p, small { font-size: 12px; line-height: 1.6; color: var(--app-muted); } p { margin: 6px 0 0; } ion-spinner { width: 20px; height: 16px; margin-left: 10px; }`],
 })
 export class AbilityInfoComponent implements OnInit {
   @Input({ required: true }) name!: string;

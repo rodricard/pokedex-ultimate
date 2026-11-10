@@ -1,4 +1,5 @@
 :root {
+  --app-muted: #64748b; --app-border: #e2e8f0; --app-soft: #f1f5f9;
   --ion-color-primary: #ef4444; --ion-color-primary-rgb: 239,68,68;
   --ion-color-primary-contrast: #fff; --ion-color-primary-contrast-rgb: 255,255,255;
   --ion-color-primary-shade: #dc2626; --ion-color-primary-tint: #f05757;
@@ -9,4 +10,16 @@
   --ion-background-color: #f8fafc; --ion-text-color: #1e293b;
   --ion-toolbar-background: #fff; --ion-card-background: #fff;
   --ion-font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+}
+
+:root.app-dark {
+  --ion-background-color: #111827; --ion-background-color-rgb: 17,24,39;
+  --ion-text-color: #e8edf5; --ion-text-color-rgb: 232,237,245;
+  --ion-card-background: #1e293b; --ion-item-background: #1e293b;
+  --ion-toolbar-background: #1e293b; --ion-tab-bar-background: #1e293b;
+  --app-muted: #b1bdd0; --app-border: #43516a; --app-soft: #28364d;
+  --ion-color-medium: #b1bdd0; --ion-color-medium-shade: #b1bdd0;
+  --ion-color-light-shade: #43516a;
+  --ion-color-primary: #fb7185; --ion-color-primary-rgb: 251,113,133;
+  --ion-color-primary-contrast: #111827; --ion-color-primary-shade: #f43f5e;
 }

@@ -5,6 +5,7 @@ import { Observable, of, throwError } from 'rxjs';
 import { Pokemon } from '../models/pokemon.model';
 import { PokemonService } from '../services/pokemon.service';
 import { PokemonInsightsService } from '../services/pokemon-insights.service';
+import { PokemonResearchService } from '../services/pokemon-research.service';
 import { TeamService } from '../services/team.service';
 import { PokemonActionsService } from '../shared/pokemon-actions.service';
 import { PokemonDetailComponent } from './pokemon-detail.component';
@@ -37,6 +38,7 @@ describe('PokemonDetailComponent: ficha real y acciones', () => {
     await TestBed.configureTestingModule({
       imports: [PokemonDetailComponent],
       providers: [
+        { provide: PokemonResearchService, useValue: { species: () => of({ category: 'Semilla', descriptions: [], varieties: [] }), moves: () => of([]) } },
         { provide: PokemonInsightsService, useValue: { getDefense: () => of([]), getEvolution: () => of([]) } },
         { provide: PokemonService, useValue: { getPokemon, getAbility: (name: string) => of({ name, description: 'Descripción de prueba', language: 'es' }) } },
         { provide: ModalController, useValue: { dismiss } },
@@ -90,6 +92,17 @@ describe('PokemonDetailComponent: ficha real y acciones', () => {
     });
     (fixture.nativeElement.querySelector('ion-buttons ion-button') as HTMLElement).click();
     expect(dismiss).toHaveBeenCalledOnce();
+  });
+
+  it('muestra una copia guardada cuando falla la consulta y oculta las secciones que necesitan red', async () => {
+    fixture.componentInstance.visited.save(bulbasaur);
+    getPokemon.mockReturnValueOnce(throwError(() => new Error('offline')));
+    await fixture.whenStable();
+    expect(fixture.componentInstance.savedAt()).not.toBe('');
+    expect(fixture.nativeElement.textContent).toContain('copia básica guardada');
+    expect(fixture.nativeElement.querySelectorAll('ion-progress-bar')).toHaveLength(6);
+    expect(fixture.nativeElement.querySelector('app-pokemon-research')).toBeNull();
+    expect(fixture.nativeElement.querySelector('app-ability-info')).toBeNull();
   });
 
   it('bloquea incorporaciones al estar completo y permite quitar un integrante existente', () => {

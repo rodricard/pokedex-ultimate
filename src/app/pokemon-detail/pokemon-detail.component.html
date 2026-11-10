@@ -4,19 +4,28 @@
   @if (error()) { <div class="error-state" role="alert"><p>{{ error() }}</p><ion-button (click)="load()">Reintentar</ion-button></div> }
   @if (pokemon(); as detail) { @if (summary(); as item) {
     <div class="detail-hero" [style.background]="typeTint(item.types[0])">
-      <span class="detail-number">{{ dexNumber(detail.id) }}</span><img [src]="item.image" [alt]="displayName(detail.name)" width="210" height="210" (error)="imageError($event)" /><h1>{{ displayName(detail.name) }}</h1>
+      <span class="detail-number">{{ dexNumber(detail.id) }}</span>
+      @if (savedAt()) { <p><span class="pokeball large" role="img" aria-label="Imagen no disponible sin conexión"></span></p> }
+      @else { <img [src]="image()" [alt]="displayName(detail.name) + (shiny() ? ' shiny' : '')" width="210" height="210" (error)="imageError($event)" /> }
+      <h1>{{ displayName(detail.name) }}</h1>
+      @if (!savedAt()) { <ion-button class="shiny-toggle" size="small" fill="outline" [disabled]="!shinyImage()" [attr.aria-pressed]="shiny()" (click)="shiny.set(!shiny())">{{ shiny() ? 'Ver apariencia normal' : 'Ver shiny' }}</ion-button>@if (!shinyImage()) { <p>No hay imagen shiny disponible.</p> } }
       <div class="detail-types">@for (type of item.types; track type) { <ion-badge [style.background]="typeColor(type)">{{ typeLabel(type) }}</ion-badge> }</div>
     </div>
     <div class="detail-body">
+      @if (savedAt()) { <div class="info-banner" role="status">Mostrando copia básica guardada el {{ savedAt() | date:'dd/MM/yyyy HH:mm' }}. No pudimos actualizarla.</div><ion-button fill="outline" (click)="load()">Intentar actualizar ficha</ion-button> }
+      @if (visited.error()) { <p role="status">{{ visited.error() }}</p> }
       <div class="measurements"><div><span>Altura</span><strong>{{ detail.height / 10 | number:'1.0-1' }} <small>m</small></strong></div><div><span>Peso</span><strong>{{ detail.weight / 10 | number:'1.0-1' }} <small>kg</small></strong></div></div>
-      <h2>Habilidades</h2><div class="abilities">@for (ability of detail.abilities; track ability.ability.name) { <app-ability-info [name]="ability.ability.name" [hiddenAbility]="ability.is_hidden" /> }</div>
+      <h2>Habilidades</h2><div class="abilities">@for (ability of detail.abilities; track ability.ability.name) { @if (savedAt()) { <p>{{ displayName(ability.ability.name) }}{{ ability.is_hidden ? ' (oculta)' : '' }}</p> } @else { <app-ability-info [name]="ability.ability.name" [hiddenAbility]="ability.is_hidden" /> } }</div>
       <div class="stats-heading"><h2>Estadísticas base</h2><span>Escala de 0 a 255</span></div>
       <div class="stats">@for (stat of detail.stats; track stat.stat.name) { <div class="stat"><span>{{ statLabels[stat.stat.name] || stat.stat.name }}</span><strong>{{ stat.base_stat }}</strong><ion-progress-bar [value]="progress(stat.base_stat)" [style.--progress-background]="typeColor(item.types[0])" [attr.aria-label]="(statLabels[stat.stat.name] || stat.stat.name) + ': ' + stat.base_stat" /></div> }</div>
       <ion-button expand="block" class="detail-action" [fill]="team.contains(detail.id) ? 'outline' : 'solid'" [disabled]="team.full() && !team.contains(detail.id)" (click)="actions.toggleTeam(item)"><ion-icon [name]="team.contains(detail.id) ? 'remove-outline' : 'add-outline'" slot="start" />{{ team.contains(detail.id) ? 'Quitar de mi equipo' : 'Agregar a mi equipo' }}</ion-button>
       @if (team.full() && !team.contains(detail.id)) { <p class="full-note" role="status">Equipo completo: quitá un integrante para liberar un lugar.</p> }
       @if (navigating()) { <p role="status">Abriendo ficha…</p> }
       @if (navigationError()) { <p role="alert">{{ navigationError() }}</p> }
-      <app-pokemon-insights [pokemon]="detail" [navigating]="navigating()" (selectSpecies)="openSpecies($event)" />
+      @if (!savedAt()) {
+        <app-pokemon-research [pokemon]="detail" [navigating]="navigating()" (selectVariety)="openVariety($event)" />
+        <app-pokemon-insights [pokemon]="detail" [navigating]="navigating()" (selectSpecies)="openSpecies($event)" />
+      }
     </div>
   } }
 </ion-content>

@@ -47,12 +47,12 @@ export class ExportTeamComponent {
     </section>
   `,
   styles: [`
-    .transfer { border-top: 1px solid #e2e8f0; margin-top: 20px; padding-top: 16px; } h3 { font-size: 1rem; }
-    p, li { line-height: 1.6; font-size: .9rem; } p { color: #64748b; } [role=alert] { color: var(--ion-color-danger); }
+    .transfer { border-top: 1px solid var(--app-border); margin-top: 20px; padding-top: 16px; } h3 { font-size: 1rem; }
+    p, li { line-height: 1.6; font-size: .9rem; } p { color: var(--app-muted); } [role=alert] { color: var(--ion-color-danger); }
     .file-label { display: block; margin: 16px 0 8px; font-size: .9rem; font-weight: 600; }
     input { display: block; width: 100%; max-width: 100%; font-size: .9rem; padding: 8px 0; }
     input:focus-visible { outline: 2px solid var(--ion-color-primary); outline-offset: 3px; }
-    .import-preview { padding: 14px; margin-top: 16px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; }
+    .import-preview { padding: 14px; margin-top: 16px; background: var(--ion-background-color); border: 1px solid var(--app-border); border-radius: 12px; }
     h4 { margin-top: 0; } ion-spinner { width: 20px; height: 20px; vertical-align: middle; }
     ion-button { max-width: 100%; white-space: normal; height: auto; min-height: 44px; }
   `],

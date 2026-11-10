@@ -8,6 +8,10 @@ export class PokemonActionsService {
   private opening = false;
   constructor(private modal: ModalController, private toast: ToastController, private team: TeamService) {}
 
+  async prepareDetails(): Promise<void> {
+    await import('../pokemon-detail/pokemon-detail.component');
+  }
+
   async openDetails(id: number): Promise<void> {
     if (this.opening) return;
     this.opening = true;

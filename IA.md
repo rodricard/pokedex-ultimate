@@ -1,5 +1,13 @@
 # Registro de uso de inteligencia artificial
 
+## Continuación del 10 de noviembre de 2026
+
+Codex retomó las mejoras cuya última ejecución de pruebas había quedado bloqueada por el límite de revisión automática. El reintento se ejecutó: 89 pruebas en 16 archivos aprobadas. Se completaron especies con descripciones por juego, variedades y shiny, movimientos por juego/método, preferencias persistentes, orden de resultados cargados, apariencia y últimas 30 fichas básicas offline. Se aplicaron las Skills Angular, Ionic y diseño, conservando las reglas de validación y almacenamiento de seguridad ya consultadas.
+
+La revisión de Chrome encontró y permitió corregir la precedencia de estilos oscuros y la falta del código del modal offline tras recargar. Si existen fichas guardadas, se prepara el módulo del detalle mientras hay conexión; no se promete iniciar la web offline. Se ajustó el cambio de juego para reiniciar el método y se sustituyó la imagen offline por un símbolo local. Build y lint pasan; 23 recorridos de navegador aprobaron. Se volvió a comprobar el modal tras su último ajuste visual. No se instalaron dependencias ni se generó un APK; Android Studio queda a cargo del usuario y la instalación de la plataforma requiere autorización previa.
+
+Los datos proceden de [PokéAPI](https://pokeapi.co/docs/v2/). El juego seleccionado determina el aprendizaje de movimientos, mientras sus parámetros son actuales. No se atribuyen estas pruebas automatizadas al estudiante ni se afirma una prueba física Android. El combate contra bot sigue pendiente.
+
 ## Contexto
 
 **Proyecto:** Pokédex Ultimate. **Materia:** Programación. **Institución:** Universidad del Norte, Paraguay. **Integrante registrado:** Rodrigo Cardozo. **Fecha de entrega:** 2 de diciembre de 2026.
