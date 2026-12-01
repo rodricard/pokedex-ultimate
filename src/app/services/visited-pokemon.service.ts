@@ -1,4 +1,4 @@
-import { Injectable, signal } from '@angular/core';
+import { computed, Injectable, signal } from '@angular/core';
 import { Pokemon } from '../models/pokemon.model';
 import { isPokemon } from './pokemon.service';
 export interface VisitedPokemon { pokemon: Pokemon; savedAt: string }
@@ -7,6 +7,7 @@ export const VISITED_KEY = 'pokedex-ultimate.visited.v1';
 export class VisitedPokemonService {
   private readonly state = signal<readonly VisitedPokemon[]>([]);
   readonly entries = this.state.asReadonly(); readonly error = signal(''); private unavailable = false;
+  readonly sizeKiB = computed(() => Math.ceil(new Blob([JSON.stringify(this.entries())]).size / 1024));
   constructor() {
     try {
       const stored = localStorage.getItem(VISITED_KEY); if (!stored) return;
@@ -17,6 +18,20 @@ export class VisitedPokemonService {
     } catch { this.unavailable = true; this.error.set('No pudimos leer las fichas guardadas. Conservamos los datos; revisá el almacenamiento.'); }
   }
   find(id: number): VisitedPokemon | undefined { return this.entries().find(entry => entry.pokemon.id === id); }
+  remove(id: number): boolean {
+    if (this.unavailable) return false;
+    const entries = this.entries().filter(entry => entry.pokemon.id !== id);
+    try {
+      localStorage.setItem(VISITED_KEY, JSON.stringify(entries));
+      this.state.set(entries); this.error.set(''); return true;
+    } catch { this.error.set('No se pudo quitar la ficha guardada. Intentá nuevamente.'); return false; }
+  }
+  clear(): boolean {
+    try {
+      localStorage.removeItem(VISITED_KEY);
+      this.state.set([]); this.unavailable = false; this.error.set(''); return true;
+    } catch { this.error.set('No se pudieron borrar las fichas guardadas. Intentá nuevamente.'); return false; }
+  }
   save(pokemon: Pokemon): void {
     if (this.unavailable || !isPokemon(pokemon)) return;
     // Copia básica y acotada: no guardar toda la respuesta de movimientos e imágenes.

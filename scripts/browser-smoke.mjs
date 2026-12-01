@@ -622,6 +622,32 @@ try {
     expectedOffline = false;
   });
 
+  await check('Gestión de copias: cancelar, quitar una y borrar sin perder equipo ni favoritos', async () => {
+    const stored = key => evaluate(name => localStorage.getItem(name), key);
+    const team = await stored('pokedex-ultimate.team.v1');
+    const favorites = await stored('pokedex-ultimate.favorites.v1');
+    const before = JSON.parse(await stored('pokedex-ultimate.visited.v1'));
+    assert.ok(before.length > 1);
+    await click('app-visited-pokemon > details > ion-button');
+    await waitFor(() => document.querySelector('ion-alert')?.presented, 'confirmación de borrado');
+    await click('ion-alert .alert-button-role-cancel');
+    await waitFor(() => !document.querySelector('ion-alert'), 'cancelado');
+    assert.equal(JSON.parse(await stored('pokedex-ultimate.visited.v1')).length, before.length);
+    await click('app-visited-pokemon li ion-button[color="danger"]');
+    await waitFor(() => document.querySelector('ion-alert')?.presented, 'confirmación de copia');
+    await click('ion-alert .alert-button-role-destructive');
+    await waitFor(() => !document.querySelector('ion-alert'), 'copia eliminada');
+    assert.equal(JSON.parse(await stored('pokedex-ultimate.visited.v1')).length, before.length - 1);
+    await click('app-visited-pokemon > details > ion-button');
+    await waitFor(() => document.querySelector('ion-alert')?.presented, 'confirmación de todas');
+    await click('ion-alert .alert-button-role-destructive');
+    await waitFor(() => !document.querySelector('ion-alert'), 'borrado completo');
+    assert.equal(await stored('pokedex-ultimate.visited.v1'), null);
+    assert.equal(await stored('pokedex-ultimate.team.v1'), team);
+    assert.equal(await stored('pokedex-ultimate.favorites.v1'), favorites);
+    assert.ok(await evaluate(() => document.querySelector('app-visited-pokemon').textContent.includes('Abrí una ficha')));
+  });
+
   assert.equal(report.runtimeExceptions.length, 0, `Excepciones JS: ${report.runtimeExceptions.join('\n')}`);
   assert.equal(report.consoleErrors.length, 0, `Errores consola: ${report.consoleErrors.join('\n')}`);
   assert.equal(report.httpErrors.filter((error) => !error.expected).length, 0, 'HTTP inesperado');

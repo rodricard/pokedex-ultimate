@@ -68,6 +68,24 @@ describe('Copias básicas y preferencias', () => {
     localStorage.setItem(VISITED_KEY, '{broken'); const visited = new VisitedPokemonService(); visited.save(pokemon());
     expect(localStorage.getItem(VISITED_KEY)).toBe('{broken'); expect(visited.error()).not.toBe('');
   });
+  it('quita y borra copias sin tocar otros datos, y permite recuperar almacenamiento corrupto', () => {
+    localStorage.setItem('pokedex-ultimate.team.v1', 'equipo existente');
+    const visited = new VisitedPokemonService(); visited.save(pokemon(1)); visited.save(pokemon(2));
+    expect(visited.remove(1)).toBe(true);
+    expect(new VisitedPokemonService().entries().map(entry => entry.pokemon.id)).toEqual([2]);
+    expect(visited.clear()).toBe(true);
+    expect(localStorage.getItem('pokedex-ultimate.team.v1')).toBe('equipo existente');
+    localStorage.setItem(VISITED_KEY, '{broken');
+    const broken = new VisitedPokemonService(); expect(broken.clear()).toBe(true);
+    broken.save(pokemon()); expect(broken.entries()).toHaveLength(1);
+  });
+  it('conserva las copias cuando falla su eliminación', () => {
+    const visited = new VisitedPokemonService(); visited.save(pokemon());
+    vi.spyOn(Storage.prototype, 'removeItem').mockImplementation(() => { throw new Error('blocked'); });
+    expect(visited.clear()).toBe(false); expect(visited.entries()).toHaveLength(1);
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('blocked'); });
+    expect(visited.remove(1)).toBe(false); expect(visited.entries()).toHaveLength(1);
+  });
   it('restaura filtros válidos y descarta preferencias inválidas', () => {
     const prefs = new CatalogPreferencesService();
     prefs.save({ query: 'char', generation: 'generation-i', type: 'fire', order: 'name-desc' });
