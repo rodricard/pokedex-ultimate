@@ -2,6 +2,8 @@
 
 ## Mejoras del 1 de diciembre de 2026
 
+A pedido del usuario se trasladó el selector de apariencia al encabezado junto a Mi equipo, como control compacto accesible, y se retiró de la tercera pestaña. Se añadió la recomendación de conexión al README. Se verificaron compilaciones, lint, 96 pruebas unitarias, 25 recorridos web, geometría móvil y seis recorridos nativos en el APK actualizado del Xiaomi.
+
 En la continuación, Codex implementó descarga opcional de imágenes normal y shiny, persistencia binaria en IndexedDB, límite de 30 paquetes y 512 KiB por imagen, apertura directa de copias y borrado de imágenes con confirmación. Se mantuvieron las claves de datos existentes. Se corrigió el entorno de prueba de imágenes y una carrera de descarga en el test de importación. Pasaron 96 pruebas unitarias, 25 recorridos de navegador, build y lint; el recorrido offline desactiva red y caché HTTP. No se agregaron dependencias.
 
 El APK se actualizó en el Xiaomi Mi 9T del usuario. Seis recorridos automatizados físicos aprobaron. MIUI rechazó la simulación de Atrás por USB; se dejó constancia de la omisión automática y el usuario confirmó personalmente que Atrás cierra la ficha. Esa confirmación manual se distingue de las pruebas de Codex.

@@ -1,3 +1,4 @@
+import { AppearanceComponent } from '../shared/appearance.component';
 import { Component, DestroyRef, OnInit, computed, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
@@ -18,7 +19,7 @@ import { VisitedPokemonComponent } from '../shared/visited-pokemon.component';
 
 @Component({
   selector: 'app-tab1', standalone: true, templateUrl: 'tab1.page.html', styleUrl: 'tab1.page.scss',
-  imports: [VisitedPokemonComponent, FavoritesComponent, IonContent, IonHeader, IonToolbar, IonButton, IonSearchbar, IonGrid, IonRow, IonCol, IonSpinner, IonInfiniteScroll, IonInfiniteScrollContent, IonIcon, IonSelect, IonSelectOption, RouterLink, PokemonCardComponent],
+  imports: [AppearanceComponent, VisitedPokemonComponent, FavoritesComponent, IonContent, IonHeader, IonToolbar, IonButton, IonSearchbar, IonGrid, IonRow, IonCol, IonSpinner, IonInfiniteScroll, IonInfiniteScrollContent, IonIcon, IonSelect, IonSelectOption, RouterLink, PokemonCardComponent],
 })
 export class Tab1Page implements OnInit {
   readonly pokemon = signal<PokemonSummary[]>([]);

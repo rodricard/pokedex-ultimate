@@ -4,6 +4,12 @@
 
 ## Mejoras sencillas — 1 de diciembre de 2026
 
+### Apariencia en el encabezado
+
+El control de apariencia se trasladó desde Mi equipo al encabezado del catálogo, junto al acceso al equipo. Conserva los tres modos y la preferencia existente. Se verificó un área táctil de 44 × 44 px, icono centrado y ausencia de desborde a 320 px. El README recomienda Internet y distingue los contenidos offline.
+
+Pasaron 96 pruebas unitarias, lint y 25 recorridos web; después del ajuste final de tamaño se repitió la compilación y se comprobó la geometría del botón. El APK final compiló, pasó verificación de firma y se instaló con `Success` en el Xiaomi. Los seis recorridos nativos aprobaron; algunos intentos previos se interrumpieron al conectar con una WebView que aún iniciaba o al esperar transiciones con la pantalla apagada. La comprobación manual de Atrás de la etapa anterior sigue documentada por separado.
+
 ### Ampliación offline
 
 La versión posterior añade descarga explícita de imágenes normal/shiny, almacenamiento binario en IndexedDB y apertura directa de fichas guardadas. No depende de la caché HTTP. Se limitan origen, formato PNG y tamaño por imagen (512 KiB), con hasta 30 paquetes; una descarga fallida conserva la copia anterior. Permite borrar solo imágenes o eliminarlas junto a las fichas, conservando equipo y favoritos.

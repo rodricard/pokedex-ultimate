@@ -4,6 +4,8 @@ Aplicación Ionic + Angular para explorar Pokémon, comparar sus estadísticas y
 
 Proyecto de Programación — Universidad del Norte, Paraguay. **Integrante:** Rodrigo Cardozo.
 
+> **Para una mejor experiencia, se recomienda mantener una conexión a Internet.** El catálogo, las búsquedas y la información ampliada consultan PokéAPI. Sin conexión podés consultar las fichas guardadas y las imágenes que hayas descargado previamente; tu equipo y tus favoritos permanecen en el dispositivo.
+
 ![Catálogo de Pokémon](docs/capturas/catalog-desktop.png)
 
 ## Funcionalidades
@@ -46,7 +48,7 @@ npm run lint
 
 La compilación de producción se genera en `www/`.
 
-Última verificación registrada, **10 de noviembre de 2026**: compilación y lint correctos, 89 pruebas automatizadas y 23 recorridos de navegador aprobados. El alcance está documentado en [Verificación](docs/verificacion.md).
+Verificación del **1 de diciembre de 2026**: 96 pruebas unitarias, 25 recorridos web y seis recorridos automáticos en Xiaomi Mi 9T aprobados; botón Atrás confirmado manualmente. El alcance y las actualizaciones están documentados en [Verificación](docs/verificacion.md).
 
 ## Almacenamiento y límites
 

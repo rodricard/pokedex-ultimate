@@ -1,4 +1,4 @@
-<ion-header class="app-header"><ion-toolbar><div class="topbar"><a class="brand" routerLink="/tabs/tab1"><span class="pokeball" aria-hidden="true"></span><span>Pokédex <strong>Ultimate</strong></span></a><a class="team-pill" routerLink="/tabs/tab3"><ion-icon name="shield-checkmark-outline" aria-hidden="true" /><span>Mi equipo</span><b>{{ team.members().length }}/6</b></a></div></ion-toolbar></ion-header>
+<ion-header class="app-header"><ion-toolbar><div class="topbar"><a class="brand" routerLink="/tabs/tab1"><span class="pokeball" aria-hidden="true"></span><span>Pokédex <strong>Ultimate</strong></span></a><div class="header-actions"><app-appearance /><a class="team-pill" routerLink="/tabs/tab3"><ion-icon name="shield-checkmark-outline" aria-hidden="true" /><span>Mi equipo</span><b>{{ team.members().length }}/6</b></a></div></div></ion-toolbar></ion-header>
 <ion-content [scrollEvents]="true" (ionScroll)="rememberScroll($event.detail.scrollTop)">
   <main class="page-shell">
     <section class="catalog-hero">

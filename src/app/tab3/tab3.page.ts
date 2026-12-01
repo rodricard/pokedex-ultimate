@@ -9,7 +9,7 @@ import { arrowForwardOutline, shieldCheckmarkOutline, trashOutline } from 'ionic
 import { TeamService } from '../services/team.service';
 import { SavedTeamsComponent } from '../shared/saved-teams.component';
 import { TeamAnalysisComponent } from '../shared/team-analysis.component';
-import { AppearanceComponent } from '../shared/appearance.component';
+
 import { PokemonCardComponent } from '../shared/pokemon-card.component';
 import { PokemonActionsService } from '../shared/pokemon-actions.service';
 import { typeColor, typeLabel, typeTint } from '../shared/type-theme';
@@ -18,7 +18,7 @@ import { typeColor, typeLabel, typeTint } from '../shared/type-theme';
   selector: 'app-tab3',
   templateUrl: 'tab3.page.html',
   styleUrls: ['tab3.page.scss'],
-  imports: [AppearanceComponent, TeamAnalysisComponent, SavedTeamsComponent, RouterLink, IonBadge, IonButton, IonCol, IonContent, IonGrid,
+  imports: [ TeamAnalysisComponent, SavedTeamsComponent, RouterLink, IonBadge, IonButton, IonCol, IonContent, IonGrid,
     IonHeader, IonIcon, IonRow, IonTitle, IonToolbar, IonReorder, IonReorderGroup, IonItem, IonLabel, PokemonCardComponent],
 })
 export class Tab3Page {

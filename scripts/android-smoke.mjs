@@ -112,7 +112,7 @@ try {
     await capture('types.png');
   });
   await check('Apariencia clara y oscura ajusta la barra de estado nativa', async () => {
-    await click('ion-tab-button[tab="tab3"]');
+    await click('ion-tab-button[tab="tab1"]');
     await wait(() => Boolean(document.querySelector('app-appearance ion-select')), 'apariencia');
     const original = await evaluate(() => document.querySelector('app-appearance ion-select').value);
     const setMode = mode => evaluate(value => {

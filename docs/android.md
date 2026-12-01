@@ -79,6 +79,10 @@ El primer intento no cargó el catálogo por `ERR_NAME_NOT_RESOLVED`; después d
 
 Uso: abrir una ficha con Internet, pulsar **Guardar imágenes sin conexión** y esperar la confirmación. Después abrirla desde **Fichas básicas guardadas**, incluso sin Internet, y alternar **Ver shiny**. Desde ese apartado se pueden borrar solo las imágenes o las fichas completas con confirmación.
 
+## Ajuste final del encabezado — 1 de diciembre de 2026
+
+El selector de apariencia ahora está junto a Mi equipo en la barra del catálogo. El APK actualizado mide 8.644.838 bytes, se verificó su firma y se instaló en el Xiaomi conservando datos. Seis recorridos nativos aprobaron. SHA-256: `E1A738AAE0F158A084B742685CB97BD1A144E044613A01683BB7D71A7261ACB7`.
+
 ## Dependencias pendientes de revisión
 
 El análisis `npm audit` del 30 de noviembre de 2026 informó 29 vulnerabilidades: 19 moderadas, 7 altas y 3 críticas. Incluye herramientas de desarrollo como Vitest y dependencias de Angular Build; los avisos de Angular Router encontrados describen escenarios SSR, que esta aplicación no utiliza. Esto no equivale a una auditoría completa ni elimina la necesidad de revisar las actualizaciones. No se ejecutó `npm audit fix --force` ni se cambiaron versiones ajenas a la plataforma Android.

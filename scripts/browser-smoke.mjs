@@ -589,7 +589,7 @@ try {
   });
 
   await check('Tema oscuro persistente y adaptación al sistema', async () => {
-    await click('ion-tab-button[tab="tab3"]');
+    await click('ion-tab-button[tab="tab1"]');
     await waitFor(() => Boolean(document.querySelector('.theme-select')), 'apariencia');
     await selectOption('.theme-select', 'dark');
     assert.equal(await evaluate(() => document.documentElement.classList.contains('app-dark')), true);
@@ -600,7 +600,7 @@ try {
     await evaluate(async () => document.querySelector('app-tab1 ion-content').scrollToTop(0));
     assert.equal(await evaluate(() => getComputedStyle(document.querySelector('.catalog-hero')).backgroundColor), 'rgb(52, 35, 50)');
     await screenshot('dark-mobile.png');
-    await click('ion-tab-button[tab="tab3"]');
+    await click('ion-tab-button[tab="tab1"]');
     await selectOption('.theme-select', 'system');
     await cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'dark' }] });
     await waitFor(() => document.documentElement.classList.contains('app-dark'), 'sistema oscuro');
