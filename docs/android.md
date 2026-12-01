@@ -83,6 +83,16 @@ Uso: abrir una ficha con Internet, pulsar **Guardar imágenes sin conexión** y 
 
 El selector de apariencia ahora está junto a Mi equipo en la barra del catálogo. El APK actualizado mide 8.644.838 bytes, se verificó su firma y se instaló en el Xiaomi conservando datos. Seis recorridos nativos aprobaron. SHA-256: `E1A738AAE0F158A084B742685CB97BD1A144E044613A01683BB7D71A7261ACB7`.
 
+## Apariencia clara en Xiaomi — 1 de diciembre de 2026
+
+Se desactivó el oscurecimiento forzado de Android en el tema nativo y en la WebView. La aplicación conserva sus propios modos claro, oscuro y del sistema. Antes del ajuste, el Xiaomi mostraba colores oscuros aun con la preferencia clara y CSS claro activos.
+
+Se compiló `assembleDebug`, se verificó la firma y se instaló la actualización con `adb install -r`. Las capturas del Xiaomi confirmaron tanto fondos claros y texto oscuro como el funcionamiento del tema oscuro propio; al finalizar quedó seleccionada la apariencia clara. Esta comprobación fue visual sobre el catálogo, no una repetición de toda la suite funcional.
+
+SHA-256 del APK corregido: `AD9C7247D9EC067C4C824C670933BBA424039E46BFE9AEE1A49D2033376444B1`.
+
+Referencia: [temas oscuros en WebView](https://developer.android.com/develop/ui/views/layout/webapps/dark-theme).
+
 ## Dependencias pendientes de revisión
 
 El análisis `npm audit` del 30 de noviembre de 2026 informó 29 vulnerabilidades: 19 moderadas, 7 altas y 3 críticas. Incluye herramientas de desarrollo como Vitest y dependencias de Angular Build; los avisos de Angular Router encontrados describen escenarios SSR, que esta aplicación no utiliza. Esto no equivale a una auditoría completa ni elimina la necesidad de revisar las actualizaciones. No se ejecutó `npm audit fix --force` ni se cambiaron versiones ajenas a la plataforma Android.
