@@ -1,5 +1,12 @@
 # Capturas reales de Pokédex Ultimate
 
+## APK en emulador Android (30 de noviembre de 2026)
+
+- [android-catalog.png](android-catalog.png): catálogo del APK instalado.
+- [android-detail.png](android-detail.png): ficha de Pikachu dentro de la aplicación Android.
+
+Capturas mediante `adb screencap` en el emulador API 37, a 720 × 1600. Son ejecución nativa con WebView, no Chrome de escritorio ni teléfono físico. El entorno y sus limitaciones están descritos en [android.md](../android.md).
+
 ## Información, apariencia y consulta offline (10 de noviembre de 2026)
 
 - [moves-mobile.png](moves-mobile.png): movimientos de Charizard en Scarlet/Violet por nivel, con valores actuales y carga de más resultados.

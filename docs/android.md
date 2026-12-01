@@ -1,0 +1,64 @@
+# Compilar y probar Android
+
+La plataforma nativa está en `android/`. Conserva el identificador `py.edu.uninorte.pokedexultimate` y utiliza los archivos web generados en `www/`.
+
+## Herramientas
+
+- JDK 21 para ejecutar Gradle 8.14.3. El JDK 25 incluido en Android Studio no es compatible con este wrapper.
+- Android SDK Platform 36 y Platform-Tools. Build-Tools 36.0.0 estaba instalado; Gradle también instaló 35.0.0 para su configuración predeterminada.
+- Android Emulator y un dispositivo virtual, o un teléfono con depuración USB.
+- Dependencias del proyecto instaladas con `npm ci`.
+
+Core, CLI y plataforma Android usan Capacitor 8.5.3. No es necesario migrar a Capacitor 9 para compilar.
+
+## Desde PowerShell
+
+En esta computadora se instaló Temurin 21 en la carpeta de usuario. Estas variables afectan únicamente a la terminal actual; en otro equipo deben ajustarse a sus rutas:
+
+```powershell
+$env:JAVA_HOME = Join-Path $env:USERPROFILE '.jdks/jdk-21.0.13.1+2'
+$env:ANDROID_HOME = Join-Path $env:LOCALAPPDATA 'Android/Sdk'
+$env:Path = "$env:JAVA_HOME/bin;$env:ANDROID_HOME/platform-tools;" + $env:Path
+
+npm.cmd run build
+& ./node_modules/.bin/cap.cmd sync android
+& ./android/gradlew.bat -p android assembleDebug --console=plain
+```
+
+El APK de prueba se genera en `android/app/build/outputs/apk/debug/app-debug.apk`. Está firmado con una clave de depuración: sirve para probar, no es una entrega firmada para Google Play. El APK y las claves no se guardan en Git.
+
+## Desde Android Studio
+
+Abrir la carpeta `android/`. En Settings → Build, Execution, Deployment → Build Tools → Gradle, seleccionar JDK 21 como **Gradle JDK**. Se puede usar `GRADLE_LOCAL_JAVA_HOME` si `android/.gradle/config.properties` contiene la ruta correcta. Las rutas locales y la configuración del IDE están excluidas de Git.
+
+Esperar la sincronización de Gradle y ejecutar la tarea `assembleDebug` o usar la opción de generar APK del menú Build. Después de cambiar Angular, repetir build y sync antes de compilar Android.
+
+## Instalar y probar
+
+```powershell
+adb devices
+adb -s emulator-5554 install -r android/app/build/outputs/apk/debug/app-debug.apk
+adb -s emulator-5554 shell am start -n py.edu.uninorte.pokedexultimate/.MainActivity
+```
+
+Reemplazar `emulator-5554` por el dispositivo indicado por `adb devices`. `-r` actualiza una instalación compatible sin borrar sus datos. La aplicación instalada tiene almacenamiento propio: no comparte equipos ni favoritos con Chrome.
+
+`scripts/android-smoke.mjs` comprueba una WebView debug en un emulador de pruebas, con `adb` en PATH y el puerto 9223 reenviado al socket `webview_devtools_remote_<PID>` de la aplicación. Añade Pikachu al equipo si no está, sin borrar la colección; usar un emulador destinado a pruebas. Guarda el informe y capturas en `.artifacts/android/`.
+
+Una compilación exitosa no prueba todos los flujos nativos. Revisar también importación/exportación, teclado, permisos y comportamiento en un teléfono real antes de la entrega.
+
+## Primera compilación verificada — 30 de noviembre de 2026
+
+`npm run build`, `npm run lint` y `cap doctor android` finalizaron correctamente. `assembleDebug` terminó con `BUILD SUCCESSFUL` y generó un APK de 8.578.575 bytes; `apksigner verify --verbose` confirmó su firma v2. La primera compilación tardó 6 minutos y 37 segundos, con descargas iniciales.
+
+Se observaron advertencias de repositorios `flatDir`, formato XML del SDK, operaciones Java sin comprobación y bibliotecas nativas empaquetadas sin retirar símbolos. No impidieron generar el APK. No se modificó la arquitectura Angular ni se actualizó Gradle para usar Java 25.
+
+El APK se instaló con `adb install -r` (`Success`) y se abrió en `Medium_Phone_API_37.0`. Los cinco recorridos de `scripts/android-smoke.mjs` aprobaron: arranque Android y 24 Pokémon reales; búsqueda de Pikachu y seis estadísticas; botón Atrás nativo que cierra el modal; equipo persistente al recargar la WebView; navegación por tipos sin desborde horizontal. No hubo excepciones JavaScript registradas en esos recorridos. No se ejecutaron las pruebas instrumentadas de ejemplo de Gradle ni se atribuye esta validación a un teléfono físico.
+
+El primer arranque mostró un aviso de falta de respuesta de System UI y saturación de CPU. Se cerró Gradle y se redujo la carga del emulador (1536 MB, dos núcleos, 720 × 1600, densidad 280 y animaciones desactivadas). La repetición de los cinco recorridos pasó y las capturas finales no muestran el aviso. No se interpreta ese resultado como una medición de rendimiento en celulares reales.
+
+SHA-256 del APK verificado: `EACF4B693B1F48DD529DFB0E50B1B71A0EE8EE800CFDE3F3E162C704D52C7F8E`.
+
+## Dependencias pendientes de revisión
+
+El análisis `npm audit` del 30 de noviembre de 2026 informó 29 vulnerabilidades: 19 moderadas, 7 altas y 3 críticas. Incluye herramientas de desarrollo como Vitest y dependencias de Angular Build; los avisos de Angular Router encontrados describen escenarios SSR, que esta aplicación no utiliza. Esto no equivale a una auditoría completa ni elimina la necesidad de revisar las actualizaciones. No se ejecutó `npm audit fix --force` ni se cambiaron versiones ajenas a la plataforma Android.

@@ -4,6 +4,8 @@
 
 ## Entorno
 
+**Android nativo, 30 de noviembre de 2026:** se generó e instaló un APK debug con Capacitor 8.5.3, JDK 21 y Gradle 8.14.3. Firma verificada y cinco recorridos nativos aprobados en el emulador API 37. Detalles, advertencias y limitaciones en [Compilar y probar Android](android.md). Las verificaciones web del 10 de noviembre que siguen se conservan como registro histórico; no se volvió a ejecutar toda esa suite en esta etapa.
+
 Se trabajó sobre la aplicación Ionic tabs existente con Angular Standalone, Node.js 24.20.0, npm 11.19.0, Angular 22.1.7, Ionic Angular 9.0.7, Ionic CLI 7.2.1 y TypeScript 6.0.3. Los recorridos de interfaz se ejecutaron en Chrome contra la aplicación servida localmente.
 
 ## Controles automatizados
@@ -36,7 +38,7 @@ Las capturas reales y su descripción están en [capturas/README.md](capturas/RE
 
 Actualización del 10 de noviembre: se revisaron capturas de movimientos, tema oscuro y copia offline a 320 × 740. Se corrigió la precedencia de estilos oscuros y la preparación del módulo del modal después de recargar. Tras el último ajuste de la representación offline se repitieron las seis pruebas del modal y los 23 recorridos completos; build y lint también aprobaron. La consulta offline comprobada mantiene la web abierta: no garantiza un arranque sin red. El servidor de desarrollo respondió HTTP 200 tanto en localhost como en `http://192.168.0.4:8100/tabs/tab1`.
 
-- El resultado de build corresponde a la aplicación web. No se compiló un APK ni se validó una instalación en Android físico.
+- La compilación web y la validación nativa son controles distintos. El 30 de noviembre se compiló y probó un APK debug en un emulador; sigue pendiente una prueba de instalación en un teléfono físico.
 - Los recorridos comprueban los casos descritos, no todas las combinaciones de Pokémon, dispositivos o condiciones de red.
 - El equipo se conserva en el mismo navegador y origen mediante `localStorage`; borrar los datos del sitio o cambiar de origen modifica ese contexto de persistencia.
 - El estudiante debe revisar la interfaz, completar integrantes y registrar solamente las modificaciones o pruebas humanas que efectivamente realice.

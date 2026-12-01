@@ -10,6 +10,8 @@ Los datos proceden de [PokéAPI](https://pokeapi.co/docs/v2/). El juego seleccio
 
 ## Contexto
 
+El 30 de noviembre de 2026, con autorización del usuario, Codex instaló Temurin JDK 21 (archivo comprobado mediante SHA-256) y `@capacitor/android@8.5.3`, generó la plataforma nativa y configuró rutas locales excluidas de Git. Build web y lint aprobaron; Gradle generó el APK debug y apksigner verificó su firma. Cinco recorridos automatizados dentro de la WebView Android aprobaron, incluida navegación con botón Atrás y persistencia del equipo. Se registró una incidencia de System UI durante el arranque del emulador y una repetición correcta con menor carga. No se afirma validación en un celular físico. Las 29 alertas de npm audit quedaron documentadas; no se aplicaron actualizaciones automáticas ni se ejecutó de nuevo toda la suite web. Ver [guía Android](docs/android.md).
+
 **Proyecto:** Pokédex Ultimate. **Materia:** Programación. **Institución:** Universidad del Norte, Paraguay. **Integrante registrado:** Rodrigo Cardozo. **Fecha de entrega:** 2 de diciembre de 2026.
 
 Este documento permite distinguir el código asistido por IA, las comprobaciones ejecutadas por la herramienta y el trabajo humano efectivamente realizado. El estudiante debe revisar y comprender el código antes de defenderlo.

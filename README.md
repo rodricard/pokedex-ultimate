@@ -60,7 +60,7 @@ La compilación de producción se genera en `www/`.
 
 La versión web puede probarse desde Chrome del teléfono siguiendo la [guía de prueba por Wi-Fi](docs/prueba-android.md).
 
-**APK pendiente:** la plataforma nativa Android todavía no está configurada. Tener Capacitor instalado no equivale a disponer de un APK compilado.
+La plataforma nativa está en `android/`. El APK de depuración se genera en `android/app/build/outputs/apk/debug/app-debug.apk`; requiere JDK 21 y SDK API 36. Consultá la [guía de compilación Android](docs/android.md) para configurar Android Studio, compilar e instalar. El APK no se incluye en Git y no es una versión firmada para Google Play.
 
 ## Organización
 

@@ -1,0 +1,114 @@
+// Prueba un APK debug ya abierto en un emulador de pruebas, sin borrar sus datos.
+// Requiere adb en PATH y su WebView publicada mediante adb forward en el puerto 9223.
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { mkdir, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+
+const artifacts = path.resolve('.artifacts/android');
+await mkdir(artifacts, { recursive: true });
+const serial = process.env.ANDROID_SERIAL ?? 'emulator-5554';
+const adb = (...args) => execFileSync('adb', ['-s', serial, ...args], { encoding: 'utf8' });
+const report = { checks: [], exceptions: [], startedAt: new Date().toISOString(), ok: false };
+const pages = await (await fetch('http://127.0.0.1:9223/json/list')).json();
+const page = pages.find(item => item.url.startsWith('https://localhost'));
+assert.ok(page, 'No se encontró la WebView de Capacitor');
+const socket = new WebSocket(page.webSocketDebuggerUrl);
+await new Promise((resolve, reject) => { socket.addEventListener('open', resolve, { once: true }); socket.addEventListener('error', reject, { once: true }); });
+const pending = new Map();
+let sequence = 0;
+socket.addEventListener('message', ({ data }) => {
+  const message = JSON.parse(data);
+  if (message.method === 'Runtime.exceptionThrown') report.exceptions.push(message.params.exceptionDetails.text);
+  if (!message.id) return;
+  const task = pending.get(message.id);
+  if (!task) return;
+  clearTimeout(task.timer); pending.delete(message.id);
+  if (message.error) task.reject(new Error(JSON.stringify(message.error))); else task.resolve(message.result);
+});
+const cdp = (method, params = {}) => new Promise((resolve, reject) => {
+  const id = ++sequence;
+  const timer = setTimeout(() => { pending.delete(id); reject(new Error('Tiempo agotado: ' + method)); }, 20000);
+  pending.set(id, { resolve, reject, timer }); socket.send(JSON.stringify({ id, method, params }));
+});
+const evaluate = async (fn, ...args) => {
+  const result = await cdp('Runtime.evaluate', { expression: `(${fn.toString()})(...${JSON.stringify(args)})`, returnByValue: true, awaitPromise: true });
+  if (result.exceptionDetails) throw new Error(result.exceptionDetails.exception?.description ?? result.exceptionDetails.text);
+  return result.result.value;
+};
+const wait = async (fn, description) => {
+  for (let attempt = 0; attempt < 150; attempt++) {
+    if (await evaluate(fn)) return;
+    await new Promise(resolve => setTimeout(resolve, 300));
+  }
+  throw new Error('No se cumplió: ' + description);
+};
+const click = query => evaluate(selector => {
+  const element = document.querySelector(selector);
+  if (!element || element.disabled) throw new Error('Control no disponible: ' + selector);
+  element.click();
+}, query);
+const capture = async name => {
+  adb('shell', 'screencap', '-p', '/sdcard/pokedex-test.png');
+  adb('pull', '/sdcard/pokedex-test.png', path.join(artifacts, name));
+};
+const check = async (name, task) => {
+  await task(); report.checks.push(name); console.log('PASS ' + name);
+};
+try {
+  await cdp('Runtime.enable');
+  await wait(() => Boolean(document.querySelector('ion-tab-button[tab="tab1"]')), 'navegación');
+  await click('ion-tab-button[tab="tab1"]');
+  await wait(() => Boolean(document.querySelector('app-tab1 ion-searchbar')), 'catálogo');
+  await evaluate(async () => {
+    const input = await document.querySelector('app-tab1 ion-searchbar').getInputElement();
+    input.value = ''; input.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+  });
+  await check('Arranque nativo y catálogo real', async () => {
+    await wait(() => document.querySelectorAll('app-tab1 app-pokemon-card').length >= 24, '24 Pokémon');
+    assert.equal(await evaluate(() => window.Capacitor.getPlatform()), 'android');
+    assert.equal(await evaluate(() => document.querySelectorAll('ion-tab-button').length), 3);
+    await capture('catalog.png');
+  });
+  await check('Búsqueda y ficha con estadísticas', async () => {
+    await evaluate(async () => {
+      const input = await document.querySelector('app-tab1 ion-searchbar').getInputElement();
+      input.value = '25'; input.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+    });
+    await wait(() => document.querySelectorAll('app-tab1 app-pokemon-card').length === 1 && /pikachu/i.test(document.querySelector('app-tab1 app-pokemon-card').textContent), 'Pikachu');
+    await click('app-tab1 app-pokemon-card .card-main');
+    await wait(() => document.querySelectorAll('ion-modal ion-progress-bar').length === 6 && document.querySelector('ion-modal')?.presented, 'ficha');
+    await capture('detail.png');
+  });
+  await check('Botón Atrás de Android cierra el modal', async () => {
+    await new Promise(resolve => setTimeout(resolve, 500));
+    adb('shell', 'input', 'keyevent', '4');
+    await wait(() => !document.querySelector('ion-modal'), 'modal cerrado');
+    assert.equal(await evaluate(() => location.pathname), '/tabs/tab1');
+  });
+  await check('Equipo persistente al recargar la WebView', async () => {
+    const hasPikachu = await evaluate(() => JSON.parse(localStorage.getItem('pokedex-ultimate.team.v1') ?? '[]').some(item => item.id === 25));
+    if (!hasPikachu) await click('app-tab1 app-pokemon-card .team-button');
+    await click('ion-tab-button[tab="tab3"]');
+    await wait(() => /pikachu/i.test(document.querySelector('app-tab3')?.textContent ?? ''), 'equipo');
+    await cdp('Page.reload');
+    await wait(() => /pikachu/i.test(document.querySelector('app-tab3')?.textContent ?? ''), 'equipo después de recargar');
+    await capture('team.png');
+  });
+  await check('Tipos y navegación sin desborde horizontal', async () => {
+    await click('ion-tab-button[tab="tab2"]');
+    await wait(() => Boolean(document.querySelector('app-tab2 ion-content')), 'pestaña tipos');
+    assert.equal(await evaluate(async () => {
+      const content = await document.querySelector('app-tab2 ion-content').getScrollElement();
+      return content.scrollWidth <= content.clientWidth + 1;
+    }), true);
+    await capture('types.png');
+  });
+  assert.equal(report.exceptions.length, 0);
+  report.ok = true;
+} catch (error) { report.failure = error.stack; process.exitCode = 1; console.error(error); }
+finally {
+  report.finishedAt = new Date().toISOString();
+  await writeFile(path.join(artifacts, 'report.json'), JSON.stringify(report, null, 2));
+  socket.close();
+}
