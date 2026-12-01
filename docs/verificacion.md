@@ -4,6 +4,8 @@
 
 ## Mejoras sencillas — 1 de diciembre de 2026
 
+Revisión de cierre posterior: se repitieron build, lint y 96 pruebas unitarias, todos aprobados. La matriz de requisitos y la clasificación actual de los avisos de dependencias están en [Revisión previa a la entrega](revision-entrega.md). Las secciones siguientes conservan sus resultados históricos.
+
 ### Apariencia en el encabezado
 
 El control de apariencia se trasladó desde Mi equipo al encabezado del catálogo, junto al acceso al equipo. Conserva los tres modos y la preferencia existente. Se verificó un área táctil de 44 × 44 px, icono centrado y ausencia de desborde a 320 px. El README recomienda Internet y distingue los contenidos offline.

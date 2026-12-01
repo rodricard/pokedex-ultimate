@@ -38,6 +38,10 @@ npm start
 
 Abrí la dirección local que indique la terminal. No hace falta instalar Ionic CLI globalmente para usar estos comandos.
 
+Si ya tenés Ionic CLI instalado, también podés ejecutar `ionic serve`. Para una instalación que actualice la resolución del lockfile existe `npm install`; para reproducir la entrega se recomienda `npm ci`.
+
+Entrega prevista: **2 de diciembre de 2026**. Repositorio: [rodricard/pokedex-ultimate](https://github.com/rodricard/pokedex-ultimate). El informe PDF se prepara por separado.
+
 ## Compilación y pruebas
 
 ```bash
