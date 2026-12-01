@@ -67,6 +67,18 @@ El icono de Android y el arranque usan una Poké Ball vectorial con los colores 
 
 APK debug: 8.356.798 bytes. Firma v2 verificada. SHA-256: `2A8B8E1581DB1659AE895C54F92E3E6CCA6AA88E8F333882EA7FDDC99E63AFF8`.
 
+## Versión offline probada en Xiaomi Mi 9T — 1 de diciembre de 2026
+
+APK debug actualizado mediante `adb install -r` con resultado `Success`, sin desinstalar ni borrar datos. Tamaño: 8.644.506 bytes. Firma v2 verificada. SHA-256: `886E0033B12BF9AC86FD694CB907CF51B4ADB08305747E48A1B436C0272CB95D`.
+
+Se aprobaron seis recorridos en el teléfono físico: catálogo, búsqueda/detalle y descarga de imágenes, persistencia del equipo, tipos sin desborde horizontal, barra de estado clara/oscura y lectura de imágenes normal/shiny desde IndexedDB después de recargar la WebView, desactivando red y caché HTTP mediante DevTools. Se restauró la red de la WebView al terminar. No hubo excepciones JavaScript registradas.
+
+MIUI rechazó la inyección del botón Atrás por ADB (`INJECT_EVENTS`). No se cambiaron permisos de seguridad. Esa comprobación automática se omite explícitamente con `SKIP_BACK_TEST=1`; el usuario confirmó manualmente que Atrás cierra la ficha y vuelve al catálogo. La captura usa `adb exec-out screencap`, sin guardar archivos temporales en el teléfono.
+
+El primer intento no cargó el catálogo por `ERR_NAME_NOT_RESOLVED`; después de que el usuario confirmó Internet y se recargó la aplicación, el recorrido final aprobó. La descarga inicial requiere conexión; no se promete consultar Pokémon nunca guardados ni descargar movimientos o evoluciones.
+
+Uso: abrir una ficha con Internet, pulsar **Guardar imágenes sin conexión** y esperar la confirmación. Después abrirla desde **Fichas básicas guardadas**, incluso sin Internet, y alternar **Ver shiny**. Desde ese apartado se pueden borrar solo las imágenes o las fichas completas con confirmación.
+
 ## Dependencias pendientes de revisión
 
 El análisis `npm audit` del 30 de noviembre de 2026 informó 29 vulnerabilidades: 19 moderadas, 7 altas y 3 críticas. Incluye herramientas de desarrollo como Vitest y dependencias de Angular Build; los avisos de Angular Router encontrados describen escenarios SSR, que esta aplicación no utiliza. Esto no equivale a una auditoría completa ni elimina la necesidad de revisar las actualizaciones. No se ejecutó `npm audit fix --force` ni se cambiaron versiones ajenas a la plataforma Android.

@@ -8,6 +8,8 @@
 
 La versión posterior añade descarga explícita de imágenes normal/shiny, almacenamiento binario en IndexedDB y apertura directa de fichas guardadas. No depende de la caché HTTP. Se limitan origen, formato PNG y tamaño por imagen (512 KiB), con hasta 30 paquetes; una descarga fallida conserva la copia anterior. Permite borrar solo imágenes o eliminarlas junto a las fichas, conservando equipo y favoritos.
 
+La versión se instaló en un Xiaomi Mi 9T físico: seis recorridos automáticos aprobaron, incluido shiny offline después de recargar; el usuario confirmó manualmente el botón Atrás. MIUI bloquea la inyección de ese botón por ADB, por lo que no se presenta como prueba automática aprobada. Ver [registro Android](android.md).
+
 Build, lint y 96 pruebas unitarias en 17 archivos aprobaron. Los 25 recorridos Chrome aprobaron, incluida recarga seguida de desconexión y desactivación de caché HTTP: las dos imágenes se mostraron desde URLs locales `blob:`. Se corrigió una carrera del test de importación, esperando el evento de descarga completa de Chrome antes de leer el archivo. El APK debug compiló y su firma v2 fue verificada. Estos resultados no implican descargar todo el catálogo ni iniciar la web offline.
 
 Build y lint aprobados; 91 pruebas unitarias en 16 archivos; 24 recorridos Chrome con API real; seis recorridos Android aprobados. La gestión de copias permite cancelar el borrado, quitar una ficha o borrar todas sin modificar equipo ni favoritos. Las pruebas cubren errores de escritura/eliminación y recuperación explícita de una colección corrupta.

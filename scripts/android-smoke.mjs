@@ -9,7 +9,7 @@ const artifacts = path.resolve('.artifacts/android');
 await mkdir(artifacts, { recursive: true });
 const serial = process.env.ANDROID_SERIAL ?? 'emulator-5554';
 const adb = (...args) => execFileSync('adb', ['-s', serial, ...args], { encoding: 'utf8' });
-const report = { checks: [], exceptions: [], startedAt: new Date().toISOString(), ok: false };
+const report = { device: serial, checks: [], skipped: [], exceptions: [], startedAt: new Date().toISOString(), ok: false };
 const pages = await (await fetch('http://127.0.0.1:9223/json/list')).json();
 const page = pages.find(item => item.url.startsWith('https://localhost'));
 assert.ok(page, 'No se encontró la WebView de Capacitor');
@@ -49,8 +49,9 @@ const click = query => evaluate(selector => {
   element.click();
 }, query);
 const capture = async name => {
-  adb('shell', 'screencap', '-p', '/sdcard/pokedex-test.png');
-  adb('pull', '/sdcard/pokedex-test.png', path.join(artifacts, name));
+  const png = execFileSync('adb', ['-s', serial, 'exec-out', 'screencap', '-p'], { maxBuffer: 16 * 1024 * 1024 });
+  assert.ok(png.length > 8 && png[0] === 137, 'Captura PNG disponible');
+  await writeFile(path.join(artifacts, name), png);
 };
 const check = async (name, task) => {
   await task(); report.checks.push(name); console.log('PASS ' + name);
@@ -79,8 +80,14 @@ try {
     await click('app-tab1 app-pokemon-card .card-main');
     await wait(() => document.querySelectorAll('ion-modal ion-progress-bar').length === 6 && document.querySelector('ion-modal')?.presented, 'ficha');
     await capture('detail.png');
+    await click('ion-modal .download-images');
+    await wait(() => document.querySelector('ion-modal')?.textContent.includes('Imágenes guardadas para consultar sin conexión.'), 'imágenes descargadas');
   });
-  await check('Botón Atrás de Android cierra el modal', async () => {
+  if (process.env.SKIP_BACK_TEST === '1') {
+    report.skipped.push('Botón Atrás físico: requiere comprobación manual en este dispositivo');
+    await click('ion-modal ion-buttons ion-button');
+    await wait(() => !document.querySelector('ion-modal'), 'cerrar modal con botón');
+  } else await check('Botón Atrás de Android cierra el modal', async () => {
     await new Promise(resolve => setTimeout(resolve, 500));
     adb('shell', 'input', 'keyevent', '4');
     await wait(() => !document.querySelector('ion-modal'), 'modal cerrado');
@@ -120,6 +127,27 @@ try {
       await wait(() => !document.documentElement.classList.contains('app-dark'), 'modo claro');
       await wait(async () => (await window.Capacitor.Plugins.StatusBar.getInfo()).style === 'LIGHT', 'barra clara');
     } finally { await setMode(original); }
+  });
+  await check('Imágenes descargadas normal y shiny sin red después de recargar', async () => {
+    await click('ion-tab-button[tab="tab1"]');
+    await cdp('Page.reload');
+    await wait(() => Boolean(document.querySelector('app-visited-pokemon summary')), 'fichas después de recargar');
+    await click('app-visited-pokemon summary');
+    await cdp('Network.enable');
+    await cdp('Network.setCacheDisabled', { cacheDisabled: true });
+    await cdp('Network.emulateNetworkConditions', { offline: true, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
+    try {
+      await evaluate(() => [...document.querySelectorAll('app-visited-pokemon li ion-button')].find(button => /pikachu/i.test(button.textContent))?.click());
+      await wait(() => { const img = document.querySelector('ion-modal .detail-hero img'); return img?.src.startsWith('blob:') && img.complete && img.naturalWidth > 0; }, 'imagen normal offline');
+      await click('ion-modal .shiny-toggle');
+      await wait(() => { const img = document.querySelector('ion-modal .detail-hero img'); return img?.alt.includes(' shiny') && img.src.startsWith('blob:') && img.complete && img.naturalWidth > 0; }, 'shiny offline');
+      await capture('offline-shiny.png');
+      await click('ion-modal ion-buttons ion-button');
+      await wait(() => !document.querySelector('ion-modal'), 'cerrar ficha offline');
+    } finally {
+      await cdp('Network.emulateNetworkConditions', { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
+      await cdp('Network.setCacheDisabled', { cacheDisabled: false });
+    }
   });
   assert.equal(report.exceptions.length, 0);
   report.ok = true;
