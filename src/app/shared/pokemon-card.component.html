@@ -3,7 +3,7 @@
     <div class="card-top"><span class="dex-number">{{ dexNumber(pokemon.id) }}</span>
       @if (team.contains(pokemon.id)) { <span class="in-team"><ion-icon name="checkmark-outline" aria-hidden="true" /> En equipo</span> }
     </div>
-    <div class="artwork"><span class="artwork-ring" aria-hidden="true"></span><img [src]="pokemon.image" [alt]="displayName(pokemon.name)" loading="lazy" width="160" height="160" (error)="imageError($event)" /></div>
+    <div class="artwork"><span class="artwork-ring" aria-hidden="true"></span><img [src]="pokemon.image" [alt]="displayName(pokemon.name)" loading="lazy" decoding="async" width="160" height="160" (error)="imageError($event)" /></div>
     <h3>{{ displayName(pokemon.name) }}</h3>
     <div class="type-badges">@for (type of pokemon.types; track type) { <ion-badge [style.background]="typeTint(type)" [style.color]="typeColor(type)">{{ typeLabel(type) }}</ion-badge> }</div>
   </button>

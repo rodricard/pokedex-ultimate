@@ -23,6 +23,7 @@ export class PokemonCardComponent {
   }
   imageError(event: Event): void {
     const image = event.target as HTMLImageElement;
+    if (image.getAttribute('src') === 'assets/pokemon-placeholder.svg') return;
     image.onerror = null;
     image.src = 'assets/pokemon-placeholder.svg';
   }

@@ -1,5 +1,9 @@
 # Registro de uso de inteligencia artificial
 
+## Mejoras del 1 de diciembre de 2026
+
+Codex implementó la gestión de las 30 fichas guardadas (eliminación individual o total con confirmación y conservación de equipo/favoritos), icono y arranque Android vectoriales, adaptación nativa de la barra de estado al tema y ajustes pequeños en imágenes. Se usaron las Skills Angular, Ionic, Capacitor, frontend-design, web-design-guidelines y seguridad para el almacenamiento. No se instalaron dependencias. Build, lint, 91 pruebas unitarias, 24 recorridos Chrome y seis recorridos Android aprobaron; el APK debug se actualizó en el emulador. Los commits separan cambios reales terminados, sin fechas simuladas. Compartir archivos nativos, ampliación del modo offline, funciones de juego y revisión de actualizaciones pendientes se reservan para etapas posteriores.
+
 ## Continuación del 10 de noviembre de 2026
 
 Codex retomó las mejoras cuya última ejecución de pruebas había quedado bloqueada por el límite de revisión automática. El reintento se ejecutó: 89 pruebas en 16 archivos aprobadas. Se completaron especies con descripciones por juego, variedades y shiny, movimientos por juego/método, preferencias persistentes, orden de resultados cargados, apariencia y últimas 30 fichas básicas offline. Se aplicaron las Skills Angular, Ionic y diseño, conservando las reglas de validación y almacenamiento de seguridad ya consultadas.

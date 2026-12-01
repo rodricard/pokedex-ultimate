@@ -15,7 +15,7 @@ Proyecto de Programación — Universidad del Norte, Paraguay. **Integrante:** R
 - Equipo de hasta seis Pokémon, ordenable, con análisis defensivo y copias guardadas con nombre.
 - Favoritos independientes del equipo y exportación/importación de equipos en JSON.
 - Filtros y orden persistentes; apariencia clara, oscura o según el dispositivo.
-- Consulta de las últimas 30 fichas básicas visitadas cuando falla la conexión.
+- Consulta de las últimas 30 fichas básicas visitadas cuando falla la conexión, con eliminación individual o total confirmada.
 
 ## Tecnologías
 

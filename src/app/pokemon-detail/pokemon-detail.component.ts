@@ -80,6 +80,8 @@ export class PokemonDetailComponent implements OnInit {
   }
   progress(value: number): number { return Math.min(1, value / 255); }
   imageError(event: Event): void {
-    const image = event.target as HTMLImageElement; image.onerror = null; image.src = 'assets/pokemon-placeholder.svg';
+    const image = event.target as HTMLImageElement;
+    if (image.getAttribute('src') === 'assets/pokemon-placeholder.svg') return;
+    image.onerror = null; image.src = 'assets/pokemon-placeholder.svg';
   }
 }

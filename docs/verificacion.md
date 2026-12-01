@@ -1,6 +1,16 @@
 # Verificación de Pokédex Ultimate
 
-**Fecha de actualización:** 10 de noviembre de 2026. **Responsable de la ejecución:** Codex de OpenAI. Las comprobaciones descritas aquí no se atribuyen al estudiante. Las secciones históricas conservan sus fechas y resultados anteriores.
+**Fecha de actualización:** 1 de diciembre de 2026. **Responsable de la ejecución:** Codex de OpenAI. Las comprobaciones descritas aquí no se atribuyen al estudiante. Las secciones históricas conservan sus fechas y resultados anteriores.
+
+## Mejoras sencillas — 1 de diciembre de 2026
+
+Build y lint aprobados; 91 pruebas unitarias en 16 archivos; 24 recorridos Chrome con API real; seis recorridos Android aprobados. La gestión de copias permite cancelar el borrado, quitar una ficha o borrar todas sin modificar equipo ni favoritos. Las pruebas cubren errores de escritura/eliminación y recuperación explícita de una colección corrupta.
+
+Android incorpora icono y arranque vectoriales, y adapta el texto de la barra de estado al tema elegido. Las imágenes del catálogo se decodifican de forma asíncrona; catálogo y detalle evitan repetir la sustitución si falla también la imagen de respaldo. No se atribuye a estos cambios una mejora de velocidad medida en un teléfono real. El APK pasó compilación, instalación y verificación de firma; detalles en [Android](android.md).
+
+La primera ejecución de Chrome de esta etapa no alcanzó a conectar con el navegador recién iniciado. Después se corrigió un selector del nuevo test, porque Ionic traslada `aria-label` al control interno. La ejecución final completa aprobó los 24 recorridos. Se conservaron las dependencias actuales y el cambio previo del usuario en `.vscode/extensions.json`.
+
+Las secciones siguientes documentan verificaciones anteriores.
 
 ## Entorno
 
