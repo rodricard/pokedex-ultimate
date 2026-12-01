@@ -59,6 +59,14 @@ El primer arranque mostró un aviso de falta de respuesta de System UI y saturac
 
 SHA-256 del APK verificado: `EACF4B693B1F48DD529DFB0E50B1B71A0EE8EE800CFDE3F3E162C704D52C7F8E`.
 
+## Actualización visual — 1 de diciembre de 2026
+
+El icono de Android y el arranque usan una Poké Ball vectorial con los colores existentes. Se eliminaron los PNG predeterminados de Capacitor que ya no se referencian. La pantalla de arranque respeta el tema del sistema; una vez abierta la aplicación, la barra de estado sigue la apariencia elegida en Mi equipo. Los recursos de inicio siguen la [configuración de SplashScreen de AndroidX](https://developer.android.com/reference/androidx/core/splashscreen/SplashScreen).
+
+`assembleDebug` aprobó y `adb install -r` conservó los datos. Los seis recorridos nativos aprobaron, incluido el cambio claro/oscuro y la consulta del estilo real mediante StatusBar. Se inspeccionaron las capturas del tema oscuro y del icono en los ajustes de Android. No se probaron todas las versiones de Android ni un teléfono físico.
+
+APK debug: 8.356.798 bytes. Firma v2 verificada. SHA-256: `2A8B8E1581DB1659AE895C54F92E3E6CCA6AA88E8F333882EA7FDDC99E63AFF8`.
+
 ## Dependencias pendientes de revisión
 
 El análisis `npm audit` del 30 de noviembre de 2026 informó 29 vulnerabilidades: 19 moderadas, 7 altas y 3 críticas. Incluye herramientas de desarrollo como Vitest y dependencias de Angular Build; los avisos de Angular Router encontrados describen escenarios SSR, que esta aplicación no utiliza. Esto no equivale a una auditoría completa ni elimina la necesidad de revisar las actualizaciones. No se ejecutó `npm audit fix --force` ni se cambiaron versiones ajenas a la plataforma Android.

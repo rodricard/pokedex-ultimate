@@ -1,4 +1,6 @@
 import { DestroyRef, Injectable, signal } from '@angular/core';
+import { Capacitor } from '@capacitor/core';
+import { StatusBar, Style } from '@capacitor/status-bar';
 export type ThemeMode = 'system' | 'light' | 'dark';
 export const THEME_KEY = 'pokedex-ultimate.theme.v1';
 @Injectable({ providedIn: 'root' })
@@ -20,5 +22,11 @@ export class AppearanceService {
     document.documentElement.classList.toggle('app-dark', dark);
     document.documentElement.classList.toggle('ion-palette-dark', dark);
     document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#111827' : '#f8fafc');
+    if (Capacitor.isNativePlatform()) {
+      void StatusBar.setStyle({ style: dark ? Style.Dark : Style.Light }).catch(() => {
+        this.error.set('El tema se aplicó, pero no se pudo ajustar la barra de estado.');
+      });
+    }
   }
 }

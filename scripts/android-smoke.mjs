@@ -104,6 +104,23 @@ try {
     }), true);
     await capture('types.png');
   });
+  await check('Apariencia clara y oscura ajusta la barra de estado nativa', async () => {
+    await click('ion-tab-button[tab="tab3"]');
+    await wait(() => Boolean(document.querySelector('app-appearance ion-select')), 'apariencia');
+    const original = await evaluate(() => document.querySelector('app-appearance ion-select').value);
+    const setMode = mode => evaluate(value => {
+      document.querySelector('app-appearance ion-select').dispatchEvent(new CustomEvent('ionChange', { detail: { value }, bubbles: true }));
+    }, mode);
+    try {
+      await setMode('dark');
+      await wait(() => document.documentElement.classList.contains('app-dark'), 'modo oscuro');
+      await wait(async () => (await window.Capacitor.Plugins.StatusBar.getInfo()).style === 'DARK', 'barra oscura');
+      await capture('team-dark.png');
+      await setMode('light');
+      await wait(() => !document.documentElement.classList.contains('app-dark'), 'modo claro');
+      await wait(async () => (await window.Capacitor.Plugins.StatusBar.getInfo()).style === 'LIGHT', 'barra clara');
+    } finally { await setMode(original); }
+  });
   assert.equal(report.exceptions.length, 0);
   report.ok = true;
 } catch (error) { report.failure = error.stack; process.exitCode = 1; console.error(error); }
