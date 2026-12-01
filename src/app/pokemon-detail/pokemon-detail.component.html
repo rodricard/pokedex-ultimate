@@ -5,14 +5,19 @@
   @if (pokemon(); as detail) { @if (summary(); as item) {
     <div class="detail-hero" [style.background]="typeTint(item.types[0])">
       <span class="detail-number">{{ dexNumber(detail.id) }}</span>
-      @if (savedAt()) { <p><span class="pokeball large" role="img" aria-label="Imagen no disponible sin conexión"></span></p> }
+      @if (savedAt() && !localImages().normal) { <p><span class="pokeball large" role="img" aria-label="Imagen no disponible sin conexión"></span></p> }
       @else { <img [src]="image()" [alt]="displayName(detail.name) + (shiny() ? ' shiny' : '')" width="210" height="210" (error)="imageError($event)" /> }
       <h1>{{ displayName(detail.name) }}</h1>
-      @if (!savedAt()) { <ion-button class="shiny-toggle" size="small" fill="outline" [disabled]="!shinyImage()" [attr.aria-pressed]="shiny()" (click)="shiny.set(!shiny())">{{ shiny() ? 'Ver apariencia normal' : 'Ver shiny' }}</ion-button>@if (!shinyImage()) { <p>No hay imagen shiny disponible.</p> } }
+      <ion-button class="shiny-toggle" size="small" fill="outline" [disabled]="!shinyImage()" [attr.aria-pressed]="shiny()" (click)="shiny.set(!shiny())">{{ shiny() ? 'Ver apariencia normal' : 'Ver shiny' }}</ion-button>@if (!shinyImage()) { <p>{{ savedAt() ? "No guardaste una imagen shiny para esta ficha." : "No hay imagen shiny disponible." }}</p> }
       <div class="detail-types">@for (type of item.types; track type) { <ion-badge [style.background]="typeColor(type)">{{ typeLabel(type) }}</ion-badge> }</div>
     </div>
     <div class="detail-body">
-      @if (savedAt()) { <div class="info-banner" role="status">Mostrando copia básica guardada el {{ savedAt() | date:'dd/MM/yyyy HH:mm' }}. No pudimos actualizarla.</div><ion-button fill="outline" (click)="load()">Intentar actualizar ficha</ion-button> }
+      @if (savedAt()) { <div class="info-banner" role="status">Mostrando copia básica guardada el {{ savedAt() | date:'dd/MM/yyyy HH:mm' }}. Estás consultando los datos disponibles sin conexión.</div><ion-button fill="outline" (click)="load()">Intentar actualizar ficha</ion-button> }
+      <p role="status">{{ localImages().normal ? (localImages().shiny ? 'Imagen normal y shiny disponibles sin conexión.' : 'Imagen normal disponible sin conexión.') : 'Sin imágenes descargadas para esta ficha.' }}</p>
+      @if (!savedAt()) { <ion-button class="download-images" fill="outline" [disabled]="offlineImages.busy()" (click)="downloadImages()">{{ offlineImages.busy() ? 'Guardando imágenes…' : 'Guardar imágenes sin conexión' }}</ion-button> }
+      <p>Hasta 30 paquetes de imágenes, de hasta 1 MiB cada uno. Al superar el límite se reemplazan los más antiguos. Descripciones, evoluciones y movimientos requieren Internet.</p>
+      @if (downloadMessage()) { <p role="status">{{ downloadMessage() }}</p> }
+      @if (offlineImages.error()) { <p role="alert">{{ offlineImages.error() }}</p> }
       @if (visited.error()) { <p role="status">{{ visited.error() }}</p> }
       <div class="measurements"><div><span>Altura</span><strong>{{ detail.height / 10 | number:'1.0-1' }} <small>m</small></strong></div><div><span>Peso</span><strong>{{ detail.weight / 10 | number:'1.0-1' }} <small>kg</small></strong></div></div>
       <h2>Habilidades</h2><div class="abilities">@for (ability of detail.abilities; track ability.ability.name) { @if (savedAt()) { <p>{{ displayName(ability.ability.name) }}{{ ability.is_hidden ? ' (oculta)' : '' }}</p> } @else { <app-ability-info [name]="ability.ability.name" [hiddenAbility]="ability.is_hidden" /> } }</div>

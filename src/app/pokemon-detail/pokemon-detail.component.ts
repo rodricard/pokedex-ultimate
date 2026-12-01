@@ -1,4 +1,5 @@
-import { Component, DestroyRef, Input, OnInit, computed, signal } from '@angular/core';
+import { Component, DestroyRef, Input, OnInit, computed, effect, signal } from '@angular/core';
+import { OfflineImagesService } from '../services/offline-images.service';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AbilityInfoComponent } from '../shared/ability-info.component';
 import { PokemonInsightsComponent } from '../shared/pokemon-insights.component';
@@ -23,6 +24,11 @@ import { dexNumber, displayName, typeColor, typeLabel, typeTint } from '../share
 })
 export class PokemonDetailComponent implements OnInit {
   @Input({ required: true }) pokemonId!: number;
+  @Input() savedOnly = false;
+  readonly offlineImages = inject(OfflineImagesService);
+  readonly localImages = signal<{ normal: string; shiny: string }>({ normal: '', shiny: '' });
+  readonly imageRevision = signal(0);
+  readonly downloadMessage = signal('');
   readonly pokemon = signal<Pokemon | null>(null);
   readonly summary = computed(() => this.pokemon() ? toSummary(this.pokemon()!) : null);
   readonly loading = signal(false);
@@ -33,17 +39,40 @@ export class PokemonDetailComponent implements OnInit {
   readonly content = viewChild(IonContent);
   readonly savedAt = signal(''); readonly shiny = signal(false);
   readonly shinyImage = computed(() => {
+    if (this.savedAt()) return this.localImages().shiny;
     const sprite = this.pokemon()?.sprites; const image = sprite?.other?.['official-artwork']?.front_shiny ?? sprite?.front_shiny;
     return typeof image === 'string' && image.startsWith('https://') ? image : '';
   });
-  readonly image = computed(() => this.savedAt() ? 'assets/pokemon-placeholder.svg' : this.shiny() && this.shinyImage() ? this.shinyImage() : this.summary()?.image ?? 'assets/pokemon-placeholder.svg');
+  readonly image = computed(() => this.shiny() && this.shinyImage() ? this.shinyImage() : this.savedAt() ? this.localImages().normal || 'assets/pokemon-placeholder.svg' : this.summary()?.image ?? 'assets/pokemon-placeholder.svg');
   readonly typeLabel = typeLabel; readonly typeColor = typeColor; readonly typeTint = typeTint;
   readonly dexNumber = dexNumber; readonly displayName = displayName;
   readonly statLabels: Record<string, string> = { hp: 'HP · Vida', attack: 'Ataque', defense: 'Defensa', 'special-attack': 'Ataque especial', 'special-defense': 'Defensa especial', speed: 'Velocidad' };
   constructor(private api: PokemonService, public team: TeamService, public actions: PokemonActionsService, private modalController: ModalController, private destroyRef: DestroyRef) {
     addIcons({ closeOutline, addOutline, removeOutline });
+    effect(onCleanup => {
+      const id = this.pokemon()?.id; this.imageRevision();
+      this.localImages.set({ normal: '', shiny: '' });
+      let cancelled = false;
+      const urls: string[] = [];
+      onCleanup(() => { cancelled = true; urls.forEach(url => URL.revokeObjectURL(url)); });
+      if (!id) return;
+      void this.offlineImages.read(id).then(images => {
+        if (cancelled || !images) return;
+        const normal = URL.createObjectURL(images.normal); urls.push(normal);
+        const shiny = images.shiny ? URL.createObjectURL(images.shiny) : ''; if (shiny) urls.push(shiny);
+        this.localImages.set({ normal, shiny });
+      }).catch(() => { if (!cancelled) this.downloadMessage.set('No se pudieron consultar las imágenes guardadas.'); });
+    });
   }
-  ngOnInit(): void { this.load(); }
+  ngOnInit(): void { if (!this.savedOnly || !this.restoreSaved()) this.load(); }
+  async downloadImages(): Promise<void> {
+    const pokemon = this.pokemon(); if (!pokemon) return;
+    this.downloadMessage.set('');
+    if (await this.offlineImages.save(pokemon)) {
+      this.imageRevision.update(value => value + 1);
+      this.downloadMessage.set('Imágenes guardadas para consultar sin conexión.');
+    }
+  }
   load(): void {
     this.loading.set(true); this.error.set('');
     this.savedAt.set(''); this.shiny.set(false);

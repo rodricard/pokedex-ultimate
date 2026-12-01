@@ -12,13 +12,13 @@ export class PokemonActionsService {
     await import('../pokemon-detail/pokemon-detail.component');
   }
 
-  async openDetails(id: number): Promise<void> {
+  async openDetails(id: number, savedOnly = false): Promise<void> {
     if (this.opening) return;
     this.opening = true;
     try {
       const { PokemonDetailComponent } = await import('../pokemon-detail/pokemon-detail.component');
       const modal = await this.modal.create({ component: PokemonDetailComponent,
-        componentProps: { pokemonId: id }, cssClass: 'pokemon-detail-modal' });
+        componentProps: { pokemonId: id, savedOnly }, cssClass: 'pokemon-detail-modal' });
       await modal.present();
       await modal.onDidDismiss();
     } catch {

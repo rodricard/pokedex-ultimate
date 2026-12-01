@@ -2,6 +2,8 @@
 
 ## Mejoras del 1 de diciembre de 2026
 
+En la continuación, Codex implementó descarga opcional de imágenes normal y shiny, persistencia binaria en IndexedDB, límite de 30 paquetes y 512 KiB por imagen, apertura directa de copias y borrado de imágenes con confirmación. Se mantuvieron las claves de datos existentes. Se corrigió el entorno de prueba de imágenes y una carrera de descarga en el test de importación. Pasaron 96 pruebas unitarias, 25 recorridos de navegador, build y lint; el recorrido offline desactiva red y caché HTTP. No se agregaron dependencias.
+
 Codex implementó la gestión de las 30 fichas guardadas (eliminación individual o total con confirmación y conservación de equipo/favoritos), icono y arranque Android vectoriales, adaptación nativa de la barra de estado al tema y ajustes pequeños en imágenes. Se usaron las Skills Angular, Ionic, Capacitor, frontend-design, web-design-guidelines y seguridad para el almacenamiento. No se instalaron dependencias. Build, lint, 91 pruebas unitarias, 24 recorridos Chrome y seis recorridos Android aprobaron; el APK debug se actualizó en el emulador. Los commits separan cambios reales terminados, sin fechas simuladas. Compartir archivos nativos, ampliación del modo offline, funciones de juego y revisión de actualizaciones pendientes se reservan para etapas posteriores.
 
 ## Continuación del 10 de noviembre de 2026

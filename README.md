@@ -52,7 +52,7 @@ La compilación de producción se genera en `www/`.
 
 - Equipos, favoritos y preferencias se guardan en el navegador mediante `localStorage`. No se sincronizan entre dispositivos; borrar los datos del sitio elimina lo guardado.
 - La ordenación afecta solamente a los resultados cargados.
-- Las fichas sin conexión conservan datos básicos, sin descargar imágenes ni secciones adicionales. El inicio de la web sin Internet no está garantizado.
+- Las fichas guardadas se abren directamente sin Internet. Desde una ficha actualizada se pueden descargar sus imágenes normal y shiny: hasta 30 paquetes, con un máximo de 1 MiB por paquete. Descripciones, evoluciones y movimientos adicionales requieren conexión. El inicio de la web sin Internet no está garantizado; la APK incluye los archivos de la aplicación.
 - El juego seleccionado filtra el aprendizaje de movimientos; sus valores de potencia, precisión, PP, tipo y categoría son los actuales de PokéAPI.
 - El análisis defensivo considera tipos actuales, sin habilidades, objetos ni reglas históricas. No incluye simulación de combates.
 

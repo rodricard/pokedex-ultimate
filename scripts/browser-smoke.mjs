@@ -38,12 +38,14 @@ try {
   socket = new WebSocket(target.webSocketDebuggerUrl);
   await new Promise((resolve, reject) => { socket.addEventListener('open', resolve, { once: true }); socket.addEventListener('error', reject, { once: true }); });
   const waiting = new Map();
+  let downloadCompleted = false;
   const activeApiRequests = new Set();
   const requestUrls = new Map();
   let expectedOffline = false;
   let sequence = 0;
   socket.addEventListener('message', ({ data }) => {
     const message = JSON.parse(data);
+    if (message.method === 'Browser.downloadProgress' && message.params.state === 'completed') downloadCompleted = true;
     if (message.id) {
       const pending = waiting.get(message.id);
       if (pending) { clearTimeout(pending.timer); waiting.delete(message.id); message.error ? pending.reject(new Error(JSON.stringify(message.error))) : pending.resolve(message.result); }
@@ -123,7 +125,7 @@ try {
   await cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'light' }] });
   const downloadRoot = path.join(artifactRoot, 'downloads-' + Date.now());
   await mkdir(downloadRoot, { recursive: true });
-  await cdp('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: downloadRoot });
+  await cdp('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: downloadRoot, eventsEnabled: true });
   await cdp('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1100, deviceScaleFactor: 1, mobile: false });
   await cdp('Storage.clearDataForOrigin', { origin: 'http://127.0.0.1:4173', storageTypes: 'local_storage' });
   await cdp('Page.navigate', { url: 'http://127.0.0.1:4173/tabs/tab1' });
@@ -397,11 +399,12 @@ try {
   await check('Exportación real e importación validada con vista previa', async () => {
     await click('app-saved-teams > details > summary');
     const original = await evaluate(() => JSON.parse(localStorage.getItem('pokedex-ultimate.team.v1')).map(item => item.id));
+    downloadCompleted = false;
     await click('.saved-team app-export-team ion-button');
     let exported;
     const exportPath = path.join(downloadRoot, 'pokedex-exploradores.json');
     for (let attempt = 0; attempt < 50; attempt++) {
-      try { exported = JSON.parse(await readFile(exportPath, 'utf8')); break; } catch { await new Promise(resolve => setTimeout(resolve, 100)); }
+      try { if (!downloadCompleted) throw new Error('Descarga pendiente'); exported = JSON.parse(await readFile(exportPath, 'utf8')); break; } catch { await new Promise(resolve => setTimeout(resolve, 100)); }
     }
     assert.equal(exported?.format, 'pokedex-ultimate-team'); assert.deepEqual(exported.members, original);
     const documentNode = await cdp('DOM.getDocument');
@@ -611,7 +614,7 @@ try {
     await waitFor(() => document.querySelectorAll('app-visited-pokemon ion-button').length > 0, 'copias guardadas');
     expectedOffline = true;
     await cdp('Network.emulateNetworkConditions', { offline: true, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
-    await click('app-visited-pokemon ion-button');
+    await click('app-visited-pokemon li ion-button');
     await waitFor(() => document.querySelector('ion-modal .info-banner')?.textContent.includes('copia básica guardada'), 'ficha offline');
     assert.equal(await evaluate(() => document.querySelectorAll('ion-modal ion-progress-bar').length), 6);
     assert.equal(await evaluate(() => document.querySelectorAll('ion-modal app-pokemon-research, ion-modal app-ability-info').length), 0);
@@ -622,13 +625,43 @@ try {
     expectedOffline = false;
   });
 
+  await check('Imágenes normal y shiny descargadas sobreviven recarga y funcionan sin red ni caché HTTP', async () => {
+    await click('app-visited-pokemon li ion-button');
+    await waitFor(() => document.querySelector('ion-modal')?.presented, 'copia presentada');
+    await click('ion-modal .detail-body > ion-button');
+    await waitFor(() => !document.querySelector('ion-modal .info-banner') && Boolean(document.querySelector('ion-modal .download-images')), 'ficha actualizada');
+    await click('ion-modal .download-images');
+    await waitFor(() => document.querySelector('ion-modal')?.textContent.includes('Imágenes guardadas para consultar sin conexión.'), 'descarga completa');
+    await click('ion-modal ion-buttons ion-button');
+    await waitFor(() => !document.querySelector('ion-modal'), 'cerrar ficha descargada');
+    await cdp('Page.reload');
+    await waitFor(() => Boolean(document.querySelector('app-visited-pokemon summary')), 'recarga');
+    await click('app-visited-pokemon summary');
+    expectedOffline = true;
+    await cdp('Network.setCacheDisabled', { cacheDisabled: true });
+    await cdp('Network.emulateNetworkConditions', { offline: true, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
+    try {
+      await click('app-visited-pokemon li ion-button');
+      await waitFor(() => { const img = document.querySelector('ion-modal .detail-hero img'); return img?.src.startsWith('blob:') && img.complete && img.naturalWidth > 0; }, 'imagen normal local');
+      await click('ion-modal .shiny-toggle');
+      await waitFor(() => { const img = document.querySelector('ion-modal .detail-hero img'); return img?.alt.includes(' shiny') && img.src.startsWith('blob:') && img.complete && img.naturalWidth > 0; }, 'shiny local');
+      await screenshot('offline-shiny-mobile.png');
+      await click('ion-modal ion-buttons ion-button');
+      await waitFor(() => !document.querySelector('ion-modal'), 'cerrar shiny');
+    } finally {
+      await cdp('Network.emulateNetworkConditions', { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
+      await cdp('Network.setCacheDisabled', { cacheDisabled: false });
+      expectedOffline = false;
+    }
+  });
+
   await check('Gestión de copias: cancelar, quitar una y borrar sin perder equipo ni favoritos', async () => {
     const stored = key => evaluate(name => localStorage.getItem(name), key);
     const team = await stored('pokedex-ultimate.team.v1');
     const favorites = await stored('pokedex-ultimate.favorites.v1');
     const before = JSON.parse(await stored('pokedex-ultimate.visited.v1'));
     assert.ok(before.length > 1);
-    await click('app-visited-pokemon > details > ion-button');
+    await click('app-visited-pokemon .clear-snapshots');
     await waitFor(() => document.querySelector('ion-alert')?.presented, 'confirmación de borrado');
     await click('ion-alert .alert-button-role-cancel');
     await waitFor(() => !document.querySelector('ion-alert'), 'cancelado');
@@ -638,7 +671,7 @@ try {
     await click('ion-alert .alert-button-role-destructive');
     await waitFor(() => !document.querySelector('ion-alert'), 'copia eliminada');
     assert.equal(JSON.parse(await stored('pokedex-ultimate.visited.v1')).length, before.length - 1);
-    await click('app-visited-pokemon > details > ion-button');
+    await click('app-visited-pokemon .clear-snapshots');
     await waitFor(() => document.querySelector('ion-alert')?.presented, 'confirmación de todas');
     await click('ion-alert .alert-button-role-destructive');
     await waitFor(() => !document.querySelector('ion-alert'), 'borrado completo');
